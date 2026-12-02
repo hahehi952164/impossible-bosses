@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>Impossible Bosses 2 — 四大女王</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css"></head><body>
+<canvas id="c"></canvas>
+<div id="menu" class="screen"><h1>Impossible Bosses</h1><p>第一步：選擇你的職業</p><div class="cls" id="cls"></div>
+<div class="help">右鍵：移動　左鍵：選取目標（點空白處取消）　Q W E R 空白鍵：技能<br>Boss 頭上施法條 <b style="color:#f5c518">黃色＝可打斷</b>（戰士E／德魯伊E／火法E／冰法E／牧師E對Boss）　<b style="color:#f33">紅色＝無法打斷</b>，請走位或開空白鍵無敵</div></div>
+<div id="levels" class="screen hidden"><h1>選擇關卡</h1><p id="lvSub"></p><div class="cls" id="lv"></div>
+<label class="free"><input type="checkbox" id="free"> 自由挑戰（解鎖全部關卡）</label>
+<div><button class="mbtn" id="bBackCls">← 重新選擇職業</button></div></div>
+<div id="end" class="screen hidden overlay"><h1 id="endT"></h1><p id="endS"></p><div class="row">
+<button class="mbtn" id="bRetry">重試</button><button class="mbtn" id="bNext">下一個 Boss</button><button class="mbtn" id="bLv">返回選關</button></div></div>
+<button class="btn" id="bQuit" style="top:10px;right:10px;display:none">返回選關</button>
+<script src="game.js"></script>
+</body></html>
