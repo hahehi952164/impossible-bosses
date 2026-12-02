@@ -1,0 +1,21 @@
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif;color:#eee;user-select:none}
+canvas{display:block}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(#1b2338,#05070c);z-index:5}
+.screen.overlay{background:rgba(0,0,0,.72)}
+.hidden{display:none!important}
+.screen h1{font-size:44px;margin:0 0 6px;color:#f4c542;text-shadow:0 0 18px #a60}
+.screen p{color:#aab;margin:4px 0 22px}
+.cls{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:1150px}
+.card{width:190px;padding:14px;border:2px solid #445;border-radius:10px;background:#141a28;cursor:pointer;transition:.15s;position:relative}
+.card:hover{transform:translateY(-4px);border-color:#f4c542;box-shadow:0 0 16px #f4c54288}
+.card h2{margin:0 0 6px;font-size:22px}.card div{font-size:12.5px;color:#bbc;line-height:1.55}
+.card.locked{opacity:.4;cursor:not-allowed;filter:grayscale(.8)}.card.locked:hover{transform:none;border-color:#445;box-shadow:none}
+.card .tag{position:absolute;top:8px;right:10px;font-size:12px;color:#7f7}
+.card canvas{display:block;margin:0 auto 6px;background:#0a0d16;border-radius:6px}
+.btn{position:fixed;z-index:4;padding:6px 12px;background:#2a3150;border:1px solid #889;color:#fff;border-radius:6px;cursor:pointer;font-size:14px}
+.btn:hover,.mbtn:hover{background:#3d4870}
+.mbtn{margin:14px 8px 0;padding:10px 22px;background:#2a3150;border:1px solid #aab;color:#fff;border-radius:8px;cursor:pointer;font-size:17px;font-family:inherit}
+.mbtn:disabled{opacity:.35;cursor:not-allowed}
+.free{margin-top:18px;color:#ccd;font-size:15px;cursor:pointer}
+.help{font-size:13px;color:#99a;margin-top:20px;text-align:center;line-height:1.7}
+.row{display:flex}
