@@ -1,0 +1,25 @@
+/* Dark-fantasy authentication gateway */
+.auth-screen{z-index:20;background:radial-gradient(ellipse at 50% 35%,rgba(83,31,25,.5),transparent 55%),linear-gradient(145deg,#09090d,#151019 55%,#08090d)}
+.auth-panel{box-sizing:border-box;width:min(440px,calc(100vw - 32px));padding:34px 38px 28px;border:1px solid #80613d;border-radius:12px;background:linear-gradient(160deg,rgba(26,22,25,.98),rgba(10,11,16,.98));box-shadow:0 0 0 1px #211a19,0 20px 70px #000b,0 0 40px #6b261733;text-align:center}
+.auth-panel h1{font-size:36px;margin:4px 0 0;color:#e5bd68;text-shadow:0 0 18px #9a492b}
+.auth-eyebrow{font-size:10px;letter-spacing:3px;color:#a17b55}
+.auth-subtitle{margin:8px 0 23px!important;color:#aaa0a0!important;font-size:14px}
+.auth-panel form{text-align:left}
+.auth-panel label{display:block;color:#d4c5ab;font-size:13px;margin:13px 0 6px}
+.auth-panel input{box-sizing:border-box;width:100%;padding:12px 13px;border:1px solid #554638;border-radius:6px;background:#090a0f;color:#f4ead8;font:inherit;outline:none;user-select:text}
+.auth-panel input:focus{border-color:#c49b58;box-shadow:0 0 0 2px #c49b5828}
+.auth-submit{width:100%;margin:16px 0 0;background:linear-gradient(#80552d,#50321f);border-color:#c79b56;color:#fff0ce}
+.auth-panel .mbtn:disabled{opacity:.6;cursor:wait}
+.auth-link{margin:12px 0 0;border:0;background:none;color:#c7a86c;cursor:pointer;font:inherit;font-size:13px}
+.auth-link:hover{color:#ffe0a0;text-decoration:underline}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0 2px;color:#766c67;font-size:12px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:#393133}
+.guest-button{margin-top:12px;padding:9px 16px;font-size:14px;background:#171820;border-color:#56515b;color:#d0cbd0}
+.auth-message{min-height:18px;margin-top:8px;color:#a9d8a0;font-size:12px;line-height:1.5}
+.auth-message.is-error{color:#ff9a8d}
+.auth-note{margin:15px 0 0!important;color:#766f71!important;font-size:11px!important;line-height:1.5}
+.account-badge{position:fixed;z-index:12;top:10px;right:10px;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:6px 8px 6px 12px;border:1px solid #80613d;border-radius:7px;background:#100e12eF;color:#e9d8b5;font-size:12px}
+.account-badge span{max-width:min(48vw,300px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-badge button{padding:4px 8px;border:1px solid #76634a;border-radius:5px;background:#33271e;color:#f4dfb9;cursor:pointer;font:inherit}
+.account-badge button:hover{background:#59402a}
+@media(max-width:520px){.auth-panel{padding:28px 22px}.auth-panel h1{font-size:30px}.account-badge{font-size:11px}}
