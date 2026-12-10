@@ -22,6 +22,8 @@
 <div id="accountBadge" class="account-badge hidden"><span id="accountEmail"></span><button id="logoutButton" type="button">登出</button></div>
 <div id="menu" class="screen hidden"><h1>Impossible Bosses</h1><p>第一步：選擇你的職業</p><div class="cls" id="cls"></div>
 <div class="help">右鍵：移動　左鍵：選取目標（點空白處取消）　Q W E R 空白鍵：技能<br>Boss 頭上施法條 <b style="color:#f5c518">黃色＝可打斷</b>（戰士 E／德魯伊 E／火法 E／冰法 E／牧師 E）　<b style="color:#f44">紅色＝無法打斷</b>，請走位或使用空白鍵</div></div>
+<div id="modeScreen" class="screen hidden"><h1>選擇遊戲模式</h1><p>職業選擇完成，接下來想如何挑戰？</p><div class="row"><button class="mbtn mode-choice" id="soloMode">單機練習（Solo）</button><button class="mbtn mode-choice" id="multiMode">多人聯機（Multiplayer，最多 5 人）</button></div><p id="modeMessage" class="mode-message" role="status" aria-live="polite"></p><button class="mbtn" id="modeBack">← 返回選擇職業</button></div>
+<div id="multiplayerScreen" class="screen hidden"><section class="lobby-panel"><h1>多人聯機大廳</h1><p id="lobbyStatus">建立房間或輸入房號加入（最多 5 人）</p><div id="roomActions" class="lobby-actions"><button class="mbtn" id="createRoom">建立房間</button><label>房號 <input id="roomInput" maxlength="5" autocomplete="off" placeholder="5 位英數字"></label><button class="mbtn" id="joinRoom">加入房間</button></div><div id="roomPanel" class="hidden"><div class="room-code-row">房號：<strong id="roomCodeLabel"></strong><button class="mbtn compact" id="copyRoom">複製房號</button></div><div class="lobby-grid"><div><h2>房內玩家 <span id="playerCount"></span></h2><div id="playerList" class="player-list"></div></div><div class="room-settings"><label for="bossSelect">挑戰 Boss（房主設定）</label><select id="bossSelect"><option value="0">火焰女王</option><option value="1">冰雪女王</option><option value="2">女吸血鬼</option><option value="3">龍女</option></select><label class="free"><input id="multiFree" type="checkbox"> 自由挑戰</label><button class="mbtn hidden" id="startBattle">開始戰鬥</button><button class="mbtn" id="readyToggle">準備就緒</button><button class="mbtn secondary" id="leaveRoom">離開房間</button></div></div></div><p id="lobbyMessage" class="mode-message" role="status" aria-live="polite"></p><button class="mbtn" id="lobbyBack">← 返回模式選擇</button></section></div>
 <div id="levels" class="screen hidden"><h1>選擇關卡</h1><p id="lvSub"></p><div class="cls" id="lv"></div>
 <label class="free"><input type="checkbox" id="free"> 自由挑戰（解鎖全部關卡）</label>
 <div><button class="mbtn" id="bBackCls">← 重新選擇職業</button></div></div>
@@ -32,4 +34,5 @@
 <script src="supabaseClient.js"></script>
 <script src="game.js"></script>
 <script src="cloudProgress.js"></script>
+<script src="multiplayer.js"></script>
 </body></html>
