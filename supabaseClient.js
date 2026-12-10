@@ -1,7 +1,7 @@
 // Supabase 設定：請到 Supabase 專案的 Project Settings → API 複製 Project URL 與 anon/public key。
 // 這兩項是可公開使用的 anon key（絕不可放 service_role/secret key）；未設定時會自動使用本機模擬登入。
-const SUPABASE_URL = 'YOUR_SUPABASE_URL'; // 範例：https://你的專案代碼.supabase.co
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY'; // Supabase Dashboard 提供的 anon/public key
+const SUPABASE_URL = 'https://dxymrwcdjhjlunauzxzo.supabase.co'; // 範例：https://你的專案代碼.supabase.co
+const SUPABASE_ANON_KEY = 'sb_publishable_BEgclFFOM2FIbC8K_TgSFg_TBqFim6I'; // Supabase Dashboard 提供的 anon/public key
 
 (function () {
   'use strict';
