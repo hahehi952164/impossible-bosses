@@ -10,12 +10,14 @@ const SUPABASE_ANON_KEY = 'sb_publishable_BEgclFFOM2FIbC8K_TgSFg_TBqFim6I'; // S
   const configured = SUPABASE_URL !== PLACEHOLDER_URL && SUPABASE_ANON_KEY !== PLACEHOLDER_KEY &&
     /^https:\/\//.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 20;
   const client = configured && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+  // Realtime channels are shared with multiplayer.js; guests/local mock accounts still cannot join online rooms.
+  window.sbClient = client;
   const ACCOUNT_KEY = 'ib2_mock_accounts';
   const SESSION_KEY = 'ib2_mock_session';
   let user = null;
   let progress = 0;
   let listeners = [];
-  let mode = configured ? 'supabase' : 'local';
+  let mode = configured && client ? 'supabase' : 'local';
 
   function safeGet(key, fallback) {
     try { const value = localStorage.getItem(key); return value === null ? fallback : value; }
@@ -33,7 +35,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_BEgclFFOM2FIbC8K_TgSFg_TBqFim6I'; // S
     const menu = document.getElementById('menu');
     if (gate) gate.classList.remove('hidden');
     if (menu) menu.classList.add('hidden');
-    ['levels', 'end'].forEach(function (id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
+    ['levels', 'end', 'modeScreen', 'multiplayerScreen'].forEach(function (id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
     const badge = document.getElementById('accountBadge'); if (badge) badge.classList.add('hidden');
   }
   function enterGame() {
@@ -111,6 +113,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_BEgclFFOM2FIbC8K_TgSFg_TBqFim6I'; // S
   }
   const api = {
     mode: mode,
+    get client() { return client; },
     get user() { return user; },
     get progress() { return progress; },
     get authenticated() { return !!user; },
@@ -196,7 +199,6 @@ const SUPABASE_ANON_KEY = 'sb_publishable_BEgclFFOM2FIbC8K_TgSFg_TBqFim6I'; // S
     client.auth.onAuthStateChange(function (event, session) {
       if (event === 'SIGNED_IN' && session && session.user) {
         user = session.user;
-        // Auth UI handler and submit handler converge on the same safe progress initialization.
         if (document.getElementById('authScreen') && !document.getElementById('authScreen').classList.contains('hidden')) finishLogin();
       } else if (event === 'SIGNED_OUT') { user = null; progress = 0; showGate(); }
     });
