@@ -23,7 +23,7 @@
   function showLobbyMessage(message) { setText('lobbyMessage', message || ''); }
   function currentProfile() {
     const cls = selectedClass || 'warrior';
-    return { playerId: playerId(), name: displayName(), cls, className: classes[cls][0], color: classes[cls][1], host: isHost(), ready: false };
+    return { playerId: playerId(), name: displayName(), cls, className: classes[cls][0], color: classes[cls][1], host: isHost(), ready: isHost() };
   }
 
   // game.js owns existing solo flow; intercept only profession selection to insert a mode chooser.
@@ -56,13 +56,14 @@
       const details = document.createElement('div'); details.className = 'player-details';
       const name = document.createElement('div'); name.className = 'player-name'; name.textContent = (p.host ? '👑 ' : '') + (p.name || '玩家');
       const meta = document.createElement('div'); meta.className = 'player-meta'; meta.textContent = (p.className || classes[p.cls] && classes[p.cls][0] || '未選職業') + ' · ' + (p.color || '');
-      const ready = document.createElement('div'); ready.className = p.ready ? 'player-ready' : 'player-wait'; ready.textContent = p.ready ? '✓ 準備就緒' : '尚未準備';
+      const ready = document.createElement('div'); ready.className = p.ready || p.host ? 'player-ready' : 'player-wait';
+      ready.textContent = p.host ? '房主（已準備）' : (p.ready ? '✓ 準備就緒' : '尚未準備');
       details.append(name, meta); card.append(dot, details, ready); list.append(card);
     });
     setText('playerCount', '(' + roomPlayers.length + '/5)');
-    const allReady = roomPlayers.length > 0 && roomPlayers.every(p => p.ready);
+    const teammatesReady = roomPlayers.filter(p => !p.host).every(p => p.ready);
     $('startBattle').classList.toggle('hidden', !isHost());
-    $('startBattle').disabled = !isHost() || (!allReady && roomPlayers.length > 1);
+    $('startBattle').disabled = !isHost() || !teammatesReady;
     $('readyToggle').classList.toggle('hidden', isHost());
     $('bossSelect').disabled = !isHost(); $('multiFree').disabled = !isHost();
     $('roomActions').classList.add('hidden'); $('roomPanel').classList.remove('hidden');
@@ -144,6 +145,11 @@
   $('multiFree').addEventListener('change', () => { if (room && isHost()) room.free = $('multiFree').checked; });
   $('startBattle').addEventListener('click', async () => {
     if (!isHost() || !channel) return;
+    const teammates = roomPlayers.filter(p => !p.host);
+    if (teammates.some(p => !p.ready)) {
+      showLobbyMessage('請等待所有非房主隊友按下準備就緒');
+      return;
+    }
     const payload = { bossIndex: Number($('bossSelect').value), free: $('multiFree').checked };
     await channel.send({ type: 'broadcast', event: 'room-start', payload });
     launchBattle(payload.bossIndex, payload.free, true);
