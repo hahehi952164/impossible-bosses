@@ -26,26 +26,13 @@
     return { playerId: playerId(), name: displayName(), cls, className: classes[cls][0], color: classes[cls][1], host: isHost(), ready: isHost() };
   }
 
-  // game.js owns existing solo flow; intercept only profession selection to insert a mode chooser.
-  document.addEventListener('click', function (event) {
-    const menu = $('menu');
-    if (!menu || menu.classList.contains('hidden')) return;
-    const card = event.target.closest('#cls .card');
-    if (!card) return;
-    const name = card.querySelector('h2') && card.querySelector('h2').textContent.trim();
-    selectedClass = Object.keys(classes).find(key => classes[key][0] === name) || 'warrior';
-    setTimeout(function () {
-      if ($('levels') && !$('levels').classList.contains('hidden')) showScreen('modeScreen');
-      setText('modeMessage', '');
-    }, 0);
-  }, true);
-  $('soloMode').addEventListener('click', () => { $('modeScreen').classList.add('hidden'); $('levels').classList.remove('hidden'); });
-  $('modeBack').addEventListener('click', () => showScreen('menu'));
   $('multiMode').addEventListener('click', () => {
     if (!authReady()) { setText('modeMessage', '請先登入帳號以使用線上聯機功能'); return; }
-    showScreen('multiplayerScreen'); showLobbyMessage('建立房間或輸入房號加入（最多 5 人）');
+    $('roomActions').classList.remove('hidden');
+    setText('modeMessage', '建立房間或輸入房號加入（最多 5 人）');
+    $('roomInput').focus();
   });
-  $('lobbyBack').addEventListener('click', () => { if (room) leaveRoom(false); showScreen('modeScreen'); });
+  $('lobbyBack').addEventListener('click', () => { if (room) leaveRoom(false); showScreen('menu'); });
 
   function renderRoster() {
     const list = $('playerList'); if (!list) return;
@@ -124,11 +111,11 @@
     showLobbyMessage('房間已連線。選好職業後請按準備就緒。');
   }
   $('createRoom').addEventListener('click', async () => {
-    try { await enterRoom(randomCode(), true); }
+    try { await enterRoom(randomCode(), true); showScreen('multiplayerScreen'); }
     catch (error) { showLobbyMessage(error.message || '建立房間失敗'); await leaveRoom(false); }
   });
   $('joinRoom').addEventListener('click', async () => {
-    try { await enterRoom($('roomInput').value, false); }
+    try { await enterRoom($('roomInput').value, false); showScreen('multiplayerScreen'); }
     catch (error) { showLobbyMessage(error.message || '加入房間失敗'); await leaveRoom(false); }
   });
   $('copyRoom').addEventListener('click', async () => {
@@ -232,7 +219,10 @@
   function showBattleResult(result) {
     const g = window.__G(); if (!g) return;
     g.over = result.result || 'lose';
-    if (g.over === 'win') window.IBAuth.saveProgress((result.bossIndex || 0) + 1).catch(console.error);
+    if (g.over === 'win') {
+      window.IBAuth.saveProgress((result.bossIndex || 0) + 1).catch(console.error);
+      if (window.IBGame) window.IBGame.recordBestTime(result.bossIndex || 0, g.time);
+    }
     if ($('end')) {
       $('end').classList.remove('hidden'); $('endT').textContent = g.over === 'win' ? '勝利！' : '戰敗';
       $('endS').textContent = (bosses[result.bossIndex || 0] || 'Boss') + ' · 多人聯機';
@@ -245,7 +235,7 @@
   function showLobby() {
     if (snapshotTimer) clearInterval(snapshotTimer); snapshotTimer = null;
     window.__speed(1); gameStarted = false;
-    if (room) { showScreen('multiplayerScreen'); $('end').classList.add('hidden'); $('bQuit').style.display = 'none'; $('bQuit').textContent = '返回選關'; showLobbyMessage('已返回房間大廳，可準備下一場。'); }
+    if (room) { showScreen('multiplayerScreen'); $('end').classList.add('hidden'); $('bQuit').style.display = 'none'; $('bQuit').textContent = '返回遊戲大廳'; showLobbyMessage('已返回房間大廳，可準備下一場。'); }
   }
   // Movement stays responsive locally; inputs are sent to the host for authoritative resolution.
   document.addEventListener('contextmenu', e => { if (gameStarted && window.__G() && window.__G().netMode) e.preventDefault(); });
@@ -271,9 +261,14 @@
       window.sbClient.removeChannel(oldChannel).catch(() => {});
     }
     $('roomPanel').classList.add('hidden'); $('roomActions').classList.remove('hidden');
-    if (returnToMenu) showScreen('modeScreen');
+    if (returnToMenu) showScreen('menu');
     if (message) setText('modeMessage', message);
     showLobbyMessage(message || '');
   }
-  window.IBMultiplayer = { leaveRoom, getRoom: () => room, getPlayers: () => roomPlayers.slice() };
+  window.IBMultiplayer = {
+    leaveRoom,
+    getRoom: () => room,
+    getPlayers: () => roomPlayers.slice(),
+    setClass: key => { if (classes[key]) selectedClass = key; }
+  };
 })();
