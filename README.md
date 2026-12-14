@@ -1,5 +1,6 @@
 # Impossible Bosses v2 — 四大女王
 直接用瀏覽器開啟 `index.html`（不需伺服器）。v1 原檔在上層 `../index.html`，未修改。
+https://hahehi952164.github.io/impossible-bosses/
 
 - 流程：進入時可用 Email 登入／註冊，或訪客試玩 → 選職業 → 選關（4 個 Boss，擊敗解鎖下一關；登入時進度同步至 Supabase `profiles.progress`，未設定 Supabase 時使用本機模擬登入；訪客進度存在 localStorage `ib2_progress`；勾選「自由挑戰」可直接選任何關）→ 勝/敗後可「重試／下一個 Boss／返回選關」。
 - Boss 頭上：血條、怒氣條（0–100，隨時間與受擊上升，滿怒放大招）、施法條。**黃色＝可打斷**（戰士E、德魯伊E、火法E、冰法E、牧師E 對 Boss），**紅色＝無法打斷**，走位或空白鍵。
