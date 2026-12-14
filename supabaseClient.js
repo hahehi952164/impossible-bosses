@@ -45,8 +45,10 @@ const SUPABASE_ANON_KEY = 'sb_publishable_BEgclFFOM2FIbC8K_TgSFg_TBqFim6I'; // S
     if (menu) menu.classList.remove('hidden');
     const badge = document.getElementById('accountBadge');
     const email = document.getElementById('accountEmail');
-    if (badge) badge.classList.toggle('hidden', !(user && user.email));
-    if (email) email.textContent = user ? user.email : '';
+    const logout = document.getElementById('logoutButton');
+    if (badge) badge.classList.remove('hidden');
+    if (email) email.textContent = user && user.email ? user.email : '訪客試玩';
+    if (logout) logout.textContent = user ? '登出' : '離開訪客';
     notify();
   }
   function localAccounts() {
@@ -97,8 +99,10 @@ const SUPABASE_ANON_KEY = 'sb_publishable_BEgclFFOM2FIbC8K_TgSFg_TBqFim6I'; // S
   function onAuthenticated() {
     const badge = document.getElementById('accountBadge');
     const email = document.getElementById('accountEmail');
-    if (badge) badge.classList.toggle('hidden', !(user && user.email));
-    if (email) email.textContent = user ? user.email : '';
+    const logout = document.getElementById('logoutButton');
+    if (badge) badge.classList.remove('hidden');
+    if (email) email.textContent = user && user.email ? user.email : '訪客試玩';
+    if (logout) logout.textContent = user ? '登出' : '離開訪客';
     enterGame();
   }
   async function finishLogin() {

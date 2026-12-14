@@ -28,8 +28,11 @@ const BOSSES=[
  {id:'dragon',name:'龍女',title:'龍脊火山',color:'#e8b030',dur:175,rageRate:1.3,desc:'【滅世龍息】飛上天空，半邊場地化為焦土，快跑到另一側！<br>【龍威擊飛】每 15 秒震退近戰並召喚 2 隻小龍人，優先擊殺。'}
 ];
 // ---------- progress ----------
-function getProg(){return +(localStorage.getItem('ib2_progress')||0);}
-function setProg(v){try{localStorage.setItem('ib2_progress',String(Math.max(getProg(),v)));}catch(e){}}
+function getProg(){return window.IBAuth&&window.IBAuth.authenticated?window.IBAuth.getProgress():+(localStorage.getItem('ib2_progress')||0);}
+function setProg(v){const next=Math.max(getProg(),Number(v)||0);if(window.IBAuth){window.IBAuth.saveProgress(next).then(()=>{if(window.renderGameLobby)window.renderGameLobby();}).catch(e=>console.error('進度同步失敗：',e));}else{try{localStorage.setItem('ib2_progress',String(next));}catch(e){}}}
+function bestTimesKey(){const u=window.IBAuth&&window.IBAuth.user;return'ib2_best_times_'+(u&&u.id||'guest');}
+function getBestTimes(){try{return JSON.parse(localStorage.getItem(bestTimesKey())||'{}')||{};}catch(_){return{};}}
+function recordBestTime(index,seconds){if(!Number.isInteger(index)||!Number.isFinite(seconds)||seconds<=0)return;const best=getBestTimes(),previous=Number(best[index]);if(!previous||seconds<previous){best[index]=seconds;try{localStorage.setItem(bestTimesKey(),JSON.stringify(best));}catch(e){console.warn('無法儲存最佳通關時間：',e);}if(window.renderGameLobby)window.renderGameLobby();}}
 // ---------- state ----------
 let G=null,mouse={x:0,y:0},shake=0,selCls=null,lastBoss=0;
 const parts=[],MAXP=1100,floats=[],projs=[],rings=[],beams=[];
@@ -57,7 +60,7 @@ function startGame(key,bi){
   G.allies=[t,d];G.units.push(t,d);G.target=p;boss.threatTable.set(t,400);
  }
  parts.length=floats.length=projs.length=rings.length=beams.length=0;
- for(const id of['menu','levels','end'])$(id).classList.add('hidden');
+ for(const id of['menu','levels','end'])if($(id))$(id).classList.add('hidden');
  $('bQuit').style.display='block';
 }
 function makeDeco(id){const a=arena(),d={cracks:[],flakes:[],spots:[]};
@@ -67,27 +70,14 @@ function makeDeco(id){const a=arena(),d={cracks:[],flakes:[],spots:[]};
  for(let i=0;i<8;i++)d.spots.push({x:rnd(a.x0,a.x1),y:rnd(a.y0,a.y1),r:rnd(40,110)});
  return d;}
 function endGame(win){if(G.over)return;G.over=win?'win':'lose';
- if(win){setProg(G.bi+1);burst(G.boss.x,G.boss.y,G.B.color,120,420,5);shake=16;}
+ if(win){setProg(G.bi+1);recordBestTime(G.bi,G.time);burst(G.boss.x,G.boss.y,G.B.color,120,420,5);shake=16;}
  setTimeout(()=>{if(!G)return;$('end').classList.remove('hidden');$('endT').textContent=win?'勝利！':'戰敗';$('endT').style.color=win?'#ffd54a':'#f44';
   const t=Math.floor(G.time);$('endS').textContent=`${G.B.name} · ${G.C.name} · 戰鬥時間 ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`+(win?'':` · Boss 剩餘 ${(G.boss.hp/G.boss.maxhp*100).toFixed(1)}%`);
   const ni=G.bi+1;$('bNext').disabled=!(ni<BOSSES.length&&(ni<=getProg()||$('free').checked));},win?1400:900);}
-function showLevels(){G=null;$('bQuit').style.display='none';$('menu').classList.add('hidden');$('end').classList.add('hidden');$('levels').classList.remove('hidden');buildLevels();}
-function buildLevels(){const lv=$('lv');lv.innerHTML='';const prog=getProg(),free=$('free').checked;
- $('lvSub').innerHTML=`職業：<b style="color:${CLASSES[selCls].color}">${CLASSES[selCls].name}</b>　擊敗 Boss 解鎖下一關（已通關 ${Math.min(prog,4)} / 4）`;
- BOSSES.forEach((B,i)=>{const open=free||i<=prog,d=document.createElement('div');d.className='card'+(open?'':' locked');
-  const pv=document.createElement('canvas');pv.width=160;pv.height=110;
-  d.innerHTML=`${i<prog?'<span class="tag">✔ 已擊敗</span>':''}`;d.appendChild(pv);
-  const info=document.createElement('div');info.innerHTML=`<h2 style="color:${B.color}">${i+1}. ${B.name}</h2><div>${B.title}<br>${open?B.desc:'🔒 擊敗前一個 Boss 解鎖'}</div>`;d.appendChild(info);
-  drawPreview(pv,B);if(open)d.onclick=()=>startGame(selCls,i);lv.appendChild(d);});}
-$('free').onchange=buildLevels;
-$('bBackCls').onclick=()=>{$('levels').classList.add('hidden');$('menu').classList.remove('hidden');};
+function showLevels(){G=null;$('bQuit').style.display='none';$('end').classList.add('hidden');$('menu').classList.remove('hidden');if(window.renderGameLobby)window.renderGameLobby();}
 $('bQuit').onclick=showLevels;$('bLv').onclick=showLevels;
 $('bRetry').onclick=()=>startGame(selCls,lastBoss);
 $('bNext').onclick=()=>{if(lastBoss+1<BOSSES.length)startGame(selCls,lastBoss+1);};
-{const cl=$('cls');for(const k in CLASSES){const C=CLASSES[k],d=document.createElement('div');d.className='card';d.innerHTML=`<h2 style="color:${C.color}">${C.name}</h2><div>${C.desc}<br><br>${C.skills.map(s=>`<b>${s.k}</b> ${s.n}`).join('<br>')}<br><b>空白</b> 神聖庇護</div>`;d.onclick=()=>{selCls=k;showLevels();};cl.appendChild(d);}}
-function drawPreview(pc,B){const c=pc.getContext('2d'),fake={x:80,y:60,r:30,B,flash:0,swing:0,face:1.57,buffs:[],cast:null,stun:0,fly:0,untarget:false,hp:1,maxhp:1};
- const g=c.createRadialGradient(80,60,5,80,60,90);g.addColorStop(0,B.color+'55');g.addColorStop(1,'#0a0d16');c.fillStyle=g;c.fillRect(0,0,160,110);
- const old=window.ctxOverride;drawBossBody(fake,c,performance.now()/1000,.62);}
 // ---------- combat ----------
 function addThreat(src,amt){const b=G.boss;if(!src||src.team!==0)return;b.threatTable.set(src,(b.threatTable.get(src)||0)+amt);}
 function damage(src,tgt,amt,opt={}){
@@ -658,3 +648,5 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 requestAnimationFrame(loop);
 // 測試用掛鉤
 window.__startGame=startGame;window.__useSkill=useSkill;window.__G=()=>G;window.__speed=v=>speedMul=v;
+window.__setClass=key=>{if(CLASSES[key])selCls=key;};
+window.IBGame={classes:CLASSES,bosses:BOSSES,space:SPACE,getProgress:getProg,getBestTimes: getBestTimes,recordBestTime:recordBestTime,startGame:startGame,setClass:key=>{if(CLASSES[key])selCls=key;}};

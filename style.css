@@ -29,3 +29,83 @@ canvas{display:block}
 .lobby-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}.lobby-grid h2{font-size:20px;color:#f4c542}.player-list{display:grid;gap:8px}
 .player-card{display:flex;align-items:center;gap:10px;padding:10px;background:#171d2b;border:1px solid #3b465b;border-radius:8px}.player-dot{width:18px;height:18px;border-radius:50%;border:2px solid #fff;flex:none}.player-details{flex:1;min-width:0}.player-name{font-weight:bold;overflow-wrap:anywhere}.player-meta{font-size:13px;color:#aab;margin-top:3px}.player-ready{font-size:13px;color:#7fda91}.player-wait{font-size:13px;color:#f0c66a}.room-settings{display:flex;flex-direction:column;align-items:stretch;gap:5px}.room-settings .mbtn{margin:6px 0}.secondary{background:#422b35}
 @media(max-width:680px){.lobby-grid{grid-template-columns:1fr}.mode-choice{min-width:0;width:90vw}.lobby-panel{padding:12px}.screen h1{font-size:34px}}
+
+/* Dark-fantasy game lobby */
+body{background:#070a12}
+#menu.game-lobby{box-sizing:border-box;display:flex;align-items:stretch;justify-content:flex-start;overflow:auto;padding:0;background:radial-gradient(ellipse at 50% -20%,#1c2638 0,#0a0e18 45%,#070a12 82%);color:#e9e2d4}
+.lobby-topbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:20px;box-sizing:border-box;width:100%;padding:14px clamp(18px,3vw,48px);border-bottom:1px solid #9a77364a;background:rgba(7,10,18,.94);backdrop-filter:blur(16px)}
+.lobby-brand,.lobby-account{display:flex;align-items:center;gap:13px}
+.brand-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid #f4c54288;border-radius:50%;color:#f4c542;font:bold 16px Georgia,serif;box-shadow:0 0 18px #f4c54222}
+.lobby-brand strong{display:block;color:#f4c542;font:600 14px Georgia,serif;letter-spacing:2px}
+.lobby-brand small,.topbar-label{display:block;margin-top:4px;color:#8f98a9;font-size:9px;letter-spacing:1.6px}
+.lobby-account{gap:12px;color:#e5ddcb;font-size:13px}
+.lobby-account>strong{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff4d8}
+.progress-badge{padding:7px 10px;border:1px solid #c09b4d66;border-radius:18px;background:#d3a82b12;color:#c9b57d;font-size:11px;white-space:nowrap}
+.progress-badge b{margin-left:4px;color:#f4c542}
+#menu .account-badge{position:static;z-index:auto;max-width:none;padding:0;border:0;background:transparent;font-size:12px}
+#menu .account-badge span{display:none}
+#menu .account-badge button{padding:7px 11px;border-color:#554832;background:#171820;color:#d9c99f}
+.lobby-columns{display:grid;grid-template-columns:minmax(260px,.92fr) minmax(310px,1.08fr) minmax(260px,.92fr);align-items:start;gap:16px;width:min(1580px,100%);box-sizing:border-box;margin:0 auto;padding:24px clamp(16px,2.4vw,36px) 36px}
+.lobby-panel{box-sizing:border-box;width:auto;max-height:none;overflow:visible;padding:20px;border:1px solid #8e713f77;border-radius:13px;background:linear-gradient(145deg,rgba(23,29,42,.91),rgba(10,14,23,.9));box-shadow:inset 0 1px #ffffff0b,0 16px 40px #0005;backdrop-filter:blur(12px)}
+.lobby-panel h1{margin:4px 0 5px;text-align:left;font:600 25px Georgia,"Microsoft JhengHei",serif;color:#f4c542;text-shadow:0 0 16px #a6702633}
+.lobby-panel p{margin:5px 0 14px;color:#aab2c0;font-size:12px;line-height:1.65}
+.panel-heading{margin-bottom:14px}
+.panel-heading>p{margin-bottom:0}
+.eyebrow{color:#bd9c5d;font-size:9px;letter-spacing:2px}
+.hero-preview{position:relative;display:flex;align-items:center;justify-content:center;height:155px;overflow:hidden;border:1px solid #7d69374d;border-radius:9px;background:radial-gradient(ellipse at 50% 70%,#273043 0,#0c101a 70%)}
+.hero-preview canvas{width:180px;height:150px}
+.hero-preview>span{position:absolute;bottom:7px;left:11px;color:#cdb880;font:12px Georgia,serif}
+.hero-choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:10px 0 14px}
+.hero-choice{min-width:0;padding:7px 3px;border:1px solid #555d6c;border-radius:6px;background:#101521;color:#b9c0cc;cursor:pointer;font-family:inherit;font-size:11px;transition:all .16s}
+.hero-choice:hover,.hero-choice.selected{border-color:var(--hero-color);color:#fff;box-shadow:0 0 12px color-mix(in srgb,var(--hero-color) 25%,transparent);background:#222a36}
+.hero-stats{display:flex;justify-content:space-between;gap:6px;color:#d5bd79;font-size:10px}
+.hero-details h2,.boss-detail h2{margin:10px 0 5px;font:600 19px Georgia,"Microsoft JhengHei",serif}
+.hero-details>p{min-height:38px;margin:3px 0 10px}
+.hero-skills{display:grid;gap:5px;max-height:250px;overflow:auto;padding-right:2px}
+.skill-row{display:flex;align-items:flex-start;gap:8px;padding:7px;border:1px solid #30394a;border-radius:6px;background:#0d121d}
+.skill-row>b{flex:none;display:grid;place-items:center;min-width:34px;height:24px;border:1px solid #8d7440;border-radius:4px;color:#f4c542;font-size:10px}
+.skill-row span{min-width:0}
+.skill-row strong,.skill-row small{display:block}
+.skill-row strong{color:#e6dfd0;font-size:11px}
+.skill-row small{margin-top:3px;color:#8e99a9;font-size:10px;line-height:1.45}
+.mode-actions{display:grid;gap:10px}
+.mode-tile{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;width:100%;padding:13px 10px;border:1px solid #a0814466;border-radius:8px;background:linear-gradient(115deg,#242536,#111722);color:#f1e8d2;text-align:left;cursor:pointer;transition:all .18s}
+.mode-tile:hover{transform:translateY(-2px);border-color:#f4c542;box-shadow:0 0 20px #f4c54220}
+.mode-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#c59a3622;color:#f4c542;font-size:20px}
+.mode-tile strong,.mode-tile small{display:block}
+.mode-tile strong{font:600 14px Georgia,"Microsoft JhengHei",serif}
+.mode-tile small{margin-top:4px;color:#909aab;font-size:9px;letter-spacing:.3px}
+.mode-tile>b{color:#d9b762;font-size:10px;white-space:nowrap}
+.raid-tile{border-color:#5a667c}
+.solo-bosses{padding:10px;border:1px solid #45402d;border-radius:8px;background:#090e18}
+.solo-bosses .free{display:block;margin:0 0 9px;font-size:11px}
+.solo-boss-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.solo-boss{display:flex;flex-direction:column;gap:4px;padding:9px;border:1px solid var(--boss-color);border-radius:6px;background:#161b26;color:#eee5d2;text-align:left;cursor:pointer}
+.solo-boss:hover:not(:disabled){box-shadow:0 0 14px color-mix(in srgb,var(--boss-color) 30%,transparent);transform:translateY(-1px)}
+.solo-boss strong{font-size:11px}
+.solo-boss small{color:#a6adbb;font-size:9px}
+.solo-boss:disabled{border-color:#454956;opacity:.5;cursor:not-allowed}
+.mode-message{min-height:1em;margin:4px 0!important;color:#f0c66a!important;font-size:11px!important}
+.deployment-note{margin-top:22px;padding:12px;border-left:2px solid #b89446;background:#d0a9320b}
+.deployment-note>span{color:#d5b45d;font-size:10px;letter-spacing:1px}
+.deployment-note p{margin:6px 0 0}
+.lobby-columns .lobby-actions{justify-content:flex-start;gap:7px;margin-top:5px}
+.lobby-columns .lobby-actions label{font-size:11px}
+.lobby-columns .lobby-actions input{width:108px;padding:8px 9px}
+.lobby-columns .lobby-actions .mbtn{margin:0;padding:8px 12px;font-size:12px}
+.boss-codex{display:grid;gap:6px}
+.codex-entry{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:9px;border:1px solid #3a4351;border-left:3px solid var(--boss-color);border-radius:6px;background:#101520;color:#e7dfd0;text-align:left;cursor:pointer}
+.codex-entry:hover,.codex-entry[aria-pressed=true]{border-color:var(--boss-color);background:#1b2230;box-shadow:0 0 13px color-mix(in srgb,var(--boss-color) 15%,transparent)}
+.codex-entry strong{font-size:12px}
+.codex-entry small{color:#8f9aaa;font-size:9px}
+.codex-entry small:last-child{grid-column:1/-1;color:#d1b468}
+.codex-entry.defeated>small:nth-child(2){color:#8bc895}
+.boss-detail{margin-top:13px;padding:11px;border:1px solid #30394a;border-radius:7px;background:#0b1019}
+.boss-detail h2{font-size:17px}
+.boss-detail p{margin:4px 0 0;color:#b4bdcb}
+.room-lobby{width:min(920px,94vw);max-height:92vh;overflow:auto}
+.room-lobby>h1{text-align:center}
+.room-lobby>p{text-align:center}
+@media(max-width:1050px){.lobby-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.codex-panel{grid-column:1/-1}.boss-codex{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#menu.game-lobby{overflow:auto}.lobby-topbar{align-items:flex-start;padding:11px 14px}.lobby-brand{gap:8px}.brand-mark{width:34px;height:34px}.lobby-brand strong{font-size:10px;letter-spacing:1px}.lobby-brand small{font-size:7px;letter-spacing:.8px}.lobby-account{flex-wrap:wrap;justify-content:flex-end;gap:6px;font-size:10px}.topbar-label{display:none}.lobby-account>strong{max-width:90px}.progress-badge{padding:5px 7px;font-size:9px}#menu .account-badge button{padding:5px 7px;font-size:10px}.lobby-columns{grid-template-columns:1fr;padding:12px;gap:11px}.codex-panel{grid-column:auto}.lobby-panel{padding:15px}.lobby-panel h1{font-size:22px}.boss-codex{grid-template-columns:1fr 1fr}}
+@media(max-width:400px){.mode-tile{grid-template-columns:32px 1fr;padding:10px 7px}.mode-tile>b{grid-column:2}.solo-boss-list{grid-template-columns:1fr}.hero-choice{font-size:9px}.lobby-brand small{display:none}}

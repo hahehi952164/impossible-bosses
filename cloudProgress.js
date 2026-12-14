@@ -15,7 +15,7 @@
       return;
     }
     auth.saveProgress(next).then(function () {
-      if (typeof window.buildLevels === 'function' && document.getElementById('levels') && !document.getElementById('levels').classList.contains('hidden')) window.buildLevels();
+      if (typeof window.renderGameLobby === 'function') window.renderGameLobby();
     }).catch(function (error) {
       console.error('雲端進度同步失敗：', error);
       const message = document.getElementById('authError');
@@ -23,6 +23,6 @@
     });
   };
   auth.onChange(function () {
-    if (typeof window.buildLevels === 'function' && document.getElementById('levels') && !document.getElementById('levels').classList.contains('hidden')) window.buildLevels();
+    if (typeof window.renderGameLobby === 'function') window.renderGameLobby();
   });
 })();
