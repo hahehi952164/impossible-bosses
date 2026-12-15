@@ -69,6 +69,9 @@ body{background:#070a12}
 .skill-row strong{color:#e6dfd0;font-size:11px}
 .skill-row small{margin-top:3px;color:#8e99a9;font-size:10px;line-height:1.45}
 .mode-actions{display:grid;gap:10px}
+.tutorial-tile{order:-1;border-color:#72a97d;background:linear-gradient(115deg,#20372e,#111a1a);box-shadow:inset 0 0 22px #61c4770a}
+.tutorial-tile .mode-icon{background:#75d88a22;color:#8ef0a2}
+.tutorial-tile:hover{border-color:#9affad;box-shadow:0 0 22px #66d77a35}
 .mode-tile{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;width:100%;padding:13px 10px;border:1px solid #a0814466;border-radius:8px;background:linear-gradient(115deg,#242536,#111722);color:#f1e8d2;text-align:left;cursor:pointer;transition:all .18s}
 .mode-tile:hover{transform:translateY(-2px);border-color:#f4c542;box-shadow:0 0 20px #f4c54220}
 .mode-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#c59a3622;color:#f4c542;font-size:20px}

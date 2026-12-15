@@ -63,6 +63,57 @@ function startGame(key,bi){
  for(const id of['menu','levels','end'])if($(id))$(id).classList.add('hidden');
  $('bQuit').style.display='block';
 }
+function tutorialSetStep(step,message){
+ const t=G.tutorial,b=G.boss;
+ t.step=step;t.message=message||'';
+ b.cast=null;
+ if(step===3)cast('tutorial-yellow','蓄力重擊',8,true);
+ if(step===4)cast('tutorial-red','毀滅重擊',4.2,false);
+}
+function startTutorial(key){
+ const cls=CLASSES[key]?key:'warrior',C=CLASSES[cls],A=arena();
+ const spot={x:clamp(W*.56,A.x0+80,A.x1-80),y:clamp(H*.62,A.y0+80,A.y1-45)};
+ const h={x:spot.x,y:spot.y-70};
+ const p=unit({name:'你',cls,color:C.color,maxhp:C.hp,baseHp:C.hp,mana:cls==='warrior'?100:C.mana,maxMana:C.mana,armor:C.armor,speed:C.speed,r:16,team:0,player:true,x:W/2,y:clamp(H*.75,A.y0+50,A.y1-30),cds:[0,0,0,0,0],cast:null,auto:0,range:C.range});
+ const B={id:'training',name:'教學木樁教官',color:'#c69b58',desc:'訓練專用木樁'};
+ const boss=unit({name:B.name,B,maxhp:10000000,baseHp:10000000,hp:10000000,armor:0,r:35,team:1,boss:true,dummy:true,x:h.x,y:h.y,cast:null,swingT:999,stun:0,rage:0,threatTable:new Map(),nY:99,nR:99,nM:99,untarget:false,fly:0});
+ G={cls:p.cls,bi:-1,B,C,p,boss,units:[p,boss],allies:[],target:null,marker:null,dmgLog:[],healLog:[],time:0,over:null,zones:[],pillars:[],msg:null,deco:makeDeco('training'),fightT:0,
+  tutorial:{step:1,spot,message:'使用滑鼠右鍵，移動到場地上的綠色光圈。',moveCommand:false,complete:false}};
+ parts.length=floats.length=projs.length=rings.length=beams.length=0;
+ for(const id of['menu','levels','end'])if($(id))$(id).classList.add('hidden');
+ $('bQuit').textContent='離開教學（返回大廳）';$('bQuit').style.display='block';
+ $('bQuit').onclick=leaveTutorial;
+}
+function leaveTutorial(){
+ if(!G||!G.tutorial)return;
+ G=null;$('bQuit').style.display='none';$('bQuit').textContent='返回遊戲大廳';
+ $('bQuit').onclick=showLevels;
+ $('end').classList.add('hidden');$('menu').classList.remove('hidden');
+ if(window.renderGameLobby)window.renderGameLobby();
+}
+function completeTutorial(){
+ const t=G.tutorial;t.complete=true;t.step=5;t.message='完成實戰訓練！';
+ const run=t;
+ setTimeout(()=>{if(G&&G.tutorial===run)leaveTutorial();},2000);
+}
+function updateTutorial(dt){
+ const t=G.tutorial,p=G.p,b=G.boss;
+ if(t.complete)return;
+ if(t.step===1&&t.moveCommand&&p.tx===null&&dist(p,t.spot)<58){
+  tutorialSetStep(2,'左鍵點擊教學木樁教官鎖定目標，再按 Q 施放職業技能。');
+ }
+ if(t.step===3&&b.cast){
+  b.cast.t+=dt;
+  if(b.cast.t>=b.cast.dur){b.cast.t=0;flashMsg('沒有成功打斷，教官重新施法，再按 E 試一次。');}
+ }
+ if(t.step===4&&b.cast){
+  b.cast.t+=dt;
+  if(b.cast.t>=b.cast.dur){
+   if(hasBuff(p,'bubble'))completeTutorial();
+   else{b.cast.t=0;flashMsg('未開啟神聖庇護，生命不會減少，請再按 Space 試一次。');}
+  }
+ }
+}
 function makeDeco(id){const a=arena(),d={cracks:[],flakes:[],spots:[]};
  const n=id==='fire'?16:id==='dragon'?12:id==='ice'?10:6;
  for(let i=0;i<n;i++){let x=rnd(a.x0,a.x1),y=rnd(a.y0,a.y1),ang=rnd(0,6.28);const pts=[{x,y}];for(let k=0;k<9;k++){ang+=rnd(-.8,.8);x+=Math.cos(ang)*rnd(25,60);y+=Math.sin(ang)*rnd(25,60);pts.push({x,y});}d.cracks.push({pts,ph:rnd(0,6)});}
@@ -74,8 +125,8 @@ function endGame(win){if(G.over)return;G.over=win?'win':'lose';
  setTimeout(()=>{if(!G)return;$('end').classList.remove('hidden');$('endT').textContent=win?'勝利！':'戰敗';$('endT').style.color=win?'#ffd54a':'#f44';
   const t=Math.floor(G.time);$('endS').textContent=`${G.B.name} · ${G.C.name} · 戰鬥時間 ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`+(win?'':` · Boss 剩餘 ${(G.boss.hp/G.boss.maxhp*100).toFixed(1)}%`);
   const ni=G.bi+1;$('bNext').disabled=!(ni<BOSSES.length&&(ni<=getProg()||$('free').checked));},win?1400:900);}
-function showLevels(){G=null;$('bQuit').style.display='none';$('end').classList.add('hidden');$('menu').classList.remove('hidden');if(window.renderGameLobby)window.renderGameLobby();}
-$('bQuit').onclick=showLevels;$('bLv').onclick=showLevels;
+function showLevels(){G=null;$('bQuit').style.display='none';$('bQuit').textContent='返回遊戲大廳';$('end').classList.add('hidden');$('menu').classList.remove('hidden');if(window.renderGameLobby)window.renderGameLobby();}
+$('bQuit').onclick=()=>G&&G.tutorial?leaveTutorial():showLevels();$('bLv').onclick=showLevels;
 $('bRetry').onclick=()=>startGame(selCls,lastBoss);
 $('bNext').onclick=()=>{if(lastBoss+1<BOSSES.length)startGame(selCls,lastBoss+1);};
 // ---------- combat ----------
@@ -112,7 +163,9 @@ function heal(src,tgt,amt,opt={}){
 // 打斷：只對 Boss 有效；untarget（蝙蝠群）仍可被打斷
 function interrupt(src){const b=G.boss;
  if(b.cast&&b.cast.inter){const c=b.cast;b.cast=null;if(c.onBreak)c.onBreak();floatTxt(b.x,b.y-110,'打斷！','#ffef5a',true);
-  ring(b.x,b.y,b.r+60,'#ffef5a');burst(b.x,b.y,'#fff',40,300);shake=10;G.flashI={t:.5,txt:'打斷！ '+c.name};b.nY=Math.max(b.nY,rnd(8,12));return true;}
+  ring(b.x,b.y,b.r+60,'#ffef5a');burst(b.x,b.y,'#fff',40,300);shake=10;G.flashI={t:.5,txt:'打斷！ '+c.name};b.nY=Math.max(b.nY,rnd(8,12));
+  if(G.tutorial&&G.tutorial.step===3)tutorialSetStep(4,'教官要施放紅色不可打斷的大招！在讀條結束前按 Space 開啟 5 秒無敵。');
+  return true;}
  if(b.cast&&!b.cast.inter)floatTxt(b.x,b.y-110,'無法打斷！','#f55');
  return false;}
 function proj(src,tgt,o){projs.push(Object.assign({x:src.x,y:src.y,src,tgt,speed:600,col:'#f80',size:6,trail:[]},o));}
@@ -123,6 +176,7 @@ function frozen(u){return !!hasBuff(u,'frozen');}
 function useSkill(i){
  const p=G.p;if(p.dead||G.over)return;
  const s=i===4?SPACE:G.C.skills[i];
+ if(G.tutorial&&G.tutorial.step===2&&i===0&&G.target!==G.boss){flashMsg('先用滑鼠左鍵鎖定教學木樁教官。');return;}
  if(frozen(p)&&i!==4&&!(G.cls==='priest'&&i===2)){flashMsg('冰凍中！');return;}
  if(p.cds[i]>0){flashMsg('技能冷卻中');return;}
  if(p.mana<s.cost){flashMsg(G.cls==='warrior'?'怒氣不足':'法力不足');return;}
@@ -139,7 +193,7 @@ function useSkill(i){
   if(i===3){go();addBuff(p,{id:'last',name:'破釜沉舟',dur:10,icon:'last'});heal(p,p,maxHp(p)*.3);}
  }
  if(c==='fire'){
-  if(i===0){if(!need(s.range))return;p.cast={i,t:0,dur:1,name:'火球術',tgt:b};return;}
+  if(i===0){if(!need(s.range))return;p.cast={i,t:0,dur:1,name:'火球術',tgt:b,tutorialQ:!!(G.tutorial&&G.tutorial.step===2)};return;}
   if(i===1){if(!need(s.range))return;go();proj(p,b,{col:'#ff3000',size:12,speed:900,dmg:2200,crit:.3,big:true});}
   if(i===2){if(!need(s.range))return;go();const a=Math.atan2(b.y-p.y,b.x-p.x);for(let k=0;k<60;k++){const aa=a+rnd(-.45,.45),sp=rnd(200,450);part(p.x,p.y,Math.cos(aa)*sp,Math.sin(aa)*sp,rnd(.3,.6),k%2?'#f60':'#ff0',rnd(3,6));}
    for(const e of enemies())if(dist(p,e)<s.range+e.r+40)damage(p,e,600,{col:'#f84'});if(dist(p,B)<s.range+B.r+40)interrupt(p);}
@@ -168,6 +222,7 @@ function useSkill(i){
   if(i===2){go();const r=p.hp/maxHp(p);addBuff(p,{id:'bear',name:'熊形態',dur:6,icon:'bear'});p.hp=maxHp(p)*r;ring(p.x,p.y,180,'#a63');if(dist(p,B)<320+B.r)interrupt(p);addThreat(p,800);shake=7;}
   if(i===3){go();p.channel={i,t:0,dur:6,name:'寧靜',tick:0};}
  }
+ if(G.tutorial&&G.tutorial.step===2&&i===0) tutorialSetStep(3,'教官正在準備黃色可打斷施法！讀條結束前按下 E。');
 }
 function dash(u,x,y,col){const sx=u.x,sy=u.y;for(let k=0;k<20;k++){const f=k/20;part(sx+(x-sx)*f,sy+(y-sy)*f,rnd(-20,20),rnd(-20,20),.5,col,5);}u.x=x;u.y=y;u.tx=null;}
 function ring(x,y,r,col){rings.push({x,y,r,col,t:0});for(let k=0;k<50;k++){const a=k/50*6.28;part(x,y,Math.cos(a)*r*2.2,Math.sin(a)*r*2.2,.45,col,4);}}
@@ -179,12 +234,13 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
 cv.addEventListener('mousedown',e=>{
  if(!G||G.over)return;const x=e.clientX,y=e.clientY,p=G.p;
- if(e.button===2){if(p.dead)return;if(frozen(p)){flashMsg('冰凍中！');return;}p.tx=x;p.ty=y;G.marker={x,y,t:0};if(p.cast){p.cast=null;floatTxt(p.x,p.y-30,'施法中斷','#aaa');}if(p.channel)p.channel=null;}
+ if(e.button===2){if(p.dead)return;if(frozen(p)){flashMsg('冰凍中！');return;}p.tx=x;p.ty=y;G.marker={x,y,t:0};if(G.tutorial&&G.tutorial.step===1)G.tutorial.moveCommand=true;if(p.cast){p.cast=null;floatTxt(p.x,p.y-30,'施法中斷','#aaa');}if(p.channel)p.channel=null;}
  if(e.button===0){
   const sk=skillHit(x,y);if(sk>=0){useSkill(sk);return;}
   for(const u of G.units){const f=u._frame;if(f&&x>f.x&&x<f.x+f.w&&y>f.y&&y<f.y+f.h){G.target=u;return;}}
   let best=null;for(const u of G.units){if(u.dead&&u.team===1)continue;if(u.orb)continue;if(Math.hypot(u.x-x,u.y-(u.y-(u.fly||0)*0)-y+(u.fly||0))<u.r+10||Math.hypot(u.x-x,u.y-y)<u.r+10)best=u;}
   G.target=best;
+  if(G.tutorial&&G.tutorial.step===2&&G.target===G.boss)G.tutorial.message='已鎖定！按 Q 施放 '+G.C.skills[0].n+'。';
  }
 });
 addEventListener('keydown',e=>{
@@ -211,6 +267,7 @@ function moveTo(u,x,y,dt,spd){const dx=x-u.x,dy=y-u.y,d=Math.hypot(dx,dy);if(d<4
 // ---------- update ----------
 function update(dt){
  G.time+=dt;const p=G.p,b=G.boss;
+ if(G.tutorial&&G.tutorial.complete)return;
  for(let i=0;i<5;i++)p.cds[i]=Math.max(0,p.cds[i]-dt);
  let spd=p.speed;if(hasBuff(p,'combust')&&G.zones.some(z=>z.kind==='burn'&&dist(z,p)<z.r))spd*=2;
  if(!p.dead){
@@ -219,7 +276,7 @@ function update(dt){
   if(G.cls==='warrior'){p.mana=Math.min(100,p.mana+dt*1.5);}
   else{let rg=p.maxMana*.012;if(hasBuff(p,'combust')&&G.zones.some(z=>z.kind==='burn'&&dist(z,p)<z.r))rg*=3;p.mana=Math.min(p.maxMana,p.mana+rg*dt);}
   if(!G.over)p.hp=Math.min(maxHp(p),p.hp+maxHp(p)*REGEN[G.cls]*dt);
-  if(p.cast){p.cast.t+=dt;if(p.cast.t>=p.cast.dur){const s=G.C.skills[p.cast.i],t=p.cast.tgt&&!p.cast.tgt.dead?p.cast.tgt:b;if(p.mana>=s.cost){p.mana-=s.cost;proj(p,t,{col:'#f80',size:9,speed:700,dmg:1300});}p.cast=null;}}
+  if(p.cast){p.cast.t+=dt;if(p.cast.t>=p.cast.dur){const completed=p.cast,s=G.C.skills[completed.i],t=completed.tgt&&!completed.tgt.dead?completed.tgt:b;if(p.mana>=s.cost){p.mana-=s.cost;proj(p,t,{col:'#f80',size:9,speed:700,dmg:1300});}p.cast=null;if(completed.tutorialQ&&G.tutorial&&G.tutorial.step===2)tutorialSetStep(3,'教官正在準備黃色可打斷施法！讀條結束前按下 E。');}}
   if(p.channel){const ch=p.channel;ch.t+=dt;
    if(G.cls==='druid'){ch.tick=(ch.tick||0)+dt;for(let k=0;k<3;k++){const a=rnd(0,6.28),r=rnd(0,300);part(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r,0,-40,.8,'#8f8',3);}if(ch.tick>=.5){ch.tick-=.5;for(const u of alive())if(dist(u,p)<300)heal(p,u,220);for(const e of enemies())if(dist(p,e)<300+e.r)damage(p,e,120,{col:'#9f9'});}}
    else{for(let k=0;k<3;k++){const a=rnd(0,6.28),r=rnd(0,350);part(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r,0,-60,.8,'#ffe9a0',3);}}
@@ -242,8 +299,8 @@ function update(dt){
   u.buffs=u.buffs.filter(x=>x.t>0);
   if(!u.boss&&u.hp>maxHp(u))u.hp=maxHp(u);
  }
- if(!b.dead)updateBoss(dt);
- updateAdds(dt);
+ if(G.tutorial)updateTutorial(dt);
+ else{if(!b.dead)updateBoss(dt);updateAdds(dt);}
  // projectiles
  for(let i=projs.length-1;i>=0;i--){const q=projs[i],t=q.tgt;if(!t||t.dead){projs.splice(i,1);continue;}const dx=t.x-q.x,dy=t.y-q.y,d=Math.hypot(dx,dy);
   q.trail.push({x:q.x,y:q.y});if(q.trail.length>12)q.trail.shift();
@@ -501,7 +558,7 @@ function drawBossBody(u,c,t,sc){
  c.restore();
 }
 function drawArena(){const id=G.B.id,t=G.time,d=G.deco,A=arena();
- const pal={fire:['#3a1408','#0e0402'],ice:['#1c3448','#050c16'],vamp:['#24102a','#07020a'],dragon:['#33240e','#0c0702']}[id];
+ const pal={fire:['#3a1408','#0e0402'],ice:['#1c3448','#050c16'],vamp:['#24102a','#07020a'],dragon:['#33240e','#0c0702'],training:['#25301d','#090e0a']}[id];
  const gr=ctx.createRadialGradient(W/2,H/2,50,W/2,H/2,Math.max(W,H)*.7);gr.addColorStop(0,pal[0]);gr.addColorStop(1,pal[1]);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
  if(id==='fire'||id==='dragon'){for(const cr of d.cracks){const a=.45+.35*Math.sin(t*2+cr.ph);ctx.strokeStyle=id==='fire'?`rgba(255,${90+Math.floor(a*80)},0,${a})`:`rgba(255,150,40,${a*.6})`;ctx.lineWidth=id==='fire'?3:2;ctx.shadowColor='#f60';ctx.shadowBlur=12;ctx.beginPath();cr.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}ctx.shadowBlur=0;}
  if(id==='ice'){ctx.strokeStyle='rgba(200,240,255,.13)';ctx.lineWidth=1;for(const cr of d.cracks){ctx.beginPath();cr.pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}
@@ -532,6 +589,19 @@ function drawZones(){const t=G.time;
  // 絕對零度：畫出 Boss 的視線
  const b=G.boss;if(b.cast&&b.cast.kind==='zero'){for(const u of alive()){const ok=blocked(b,u);ctx.strokeStyle=ok?'rgba(120,255,160,.5)':'rgba(255,40,40,.7)';ctx.lineWidth=2;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(u.x,u.y);ctx.stroke();ctx.setLineDash([]);}}
 }
+function drawTrainingDummy(u){
+ ctx.save();ctx.translate(u.x,u.y);
+ ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.ellipse(0,27,34,11,0,0,7);ctx.fill();
+ ctx.fillStyle=u.flash>0?'#fff':'#684226';ctx.strokeStyle='#2b1a10';ctx.lineWidth=3;
+ ctx.fillRect(-8,-23,16,50);ctx.strokeRect(-8,-23,16,50);
+ ctx.fillStyle='#a57a48';ctx.strokeStyle='#4a3320';ctx.lineWidth=2;
+ ctx.beginPath();ctx.ellipse(0,-18,31,20,0,0,7);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#cfaa70';ctx.lineWidth=4;
+ for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*11,-33);ctx.lineTo(i*8,0);ctx.stroke();}
+ ctx.beginPath();ctx.moveTo(-25,-24);ctx.lineTo(24,-9);ctx.moveTo(-24,-8);ctx.lineTo(24,-28);ctx.stroke();
+ ctx.fillStyle='#f3d9a1';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('教官',0,-44);
+ ctx.restore();
+}
 function drawUnit(u){
  if(u.dead){if(u.team===1)return;ctx.fillStyle='#444';ctx.globalAlpha=.6;ctx.beginPath();ctx.ellipse(u.x,u.y+6,u.r,u.r*.5,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#aaa';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('✝ '+u.name,u.x,u.y-12);return;}
  if(u.orb){const g=ctx.createRadialGradient(u.x,u.y,2,u.x,u.y,u.r+6);g.addColorStop(0,'#fdd');g.addColorStop(.4,'#e01030');g.addColorStop(1,'rgba(120,0,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(u.x,u.y,u.r+6+Math.sin(G.time*8)*2,0,7);ctx.fill();
@@ -542,7 +612,7 @@ function drawUnit(u){
  if(u.boss){
   if(u.untarget&&u.B.id==='vamp'){ // bat swarm
    for(let i=0;i<26;i++){const a=G.time*(1.5+i%3*.4)+i*.9,r=30+(i*13)%60,x=u.x+Math.cos(a)*r,y=u.y+Math.sin(a*1.3)*r*.6-10;const fl=Math.sin(G.time*20+i)*5;ctx.fillStyle=i%4?'#2a0820':'#801030';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-10,y-4-fl);ctx.lineTo(x-4,y+2);ctx.lineTo(x,y+4);ctx.lineTo(x+4,y+2);ctx.lineTo(x+10,y-4-fl);ctx.closePath();ctx.fill();}
-  }else drawBossBody(u,ctx,G.time,1);
+  }else if(u.dummy)drawTrainingDummy(u);else drawBossBody(u,ctx,G.time,1);
   if(u.cast){ctx.strokeStyle=u.cast.inter?`rgba(255,215,0,${.5+.5*Math.sin(G.time*12)})`:`rgba(255,40,40,${.5+.5*Math.sin(G.time*12)})`;ctx.lineWidth=4;ctx.beginPath();ctx.arc(u.x,u.y-fy,u.r+18+Math.sin(G.time*8)*4,0,7);ctx.stroke();}
   if(u.stun>0){ctx.fillStyle='#ff0';for(let i=0;i<3;i++){const a=G.time*5+i*2.1;ctx.beginPath();ctx.arc(u.x+Math.cos(a)*25,u.y-u.r-40+Math.sin(a)*6,4,0,7);ctx.fill();}}
   drawBossOverhead(u);return;
@@ -623,12 +693,36 @@ function drawUI(){
  if(G.msg){ctx.globalAlpha=Math.min(1,G.msg.life*2);ctx.fillStyle='#f33';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText(G.msg.t,W/2,H/2-200);ctx.globalAlpha=1;}
  if(G.flashI&&G.flashI.txt){const f=G.flashI.t/.5;ctx.globalAlpha=Math.min(1,f*1.5);ctx.font=`bold ${Math.round(40+(1-f)*20)}px sans-serif`;ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.strokeText(G.flashI.txt,W/2,110);ctx.fillStyle='#ffef5a';ctx.fillText(G.flashI.txt,W/2,110);ctx.globalAlpha=1;}
  if(hasBuff(p,'frozen')){ctx.fillStyle='rgba(150,220,255,.12)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#bff';ctx.font='bold 28px sans-serif';ctx.textAlign='center';ctx.fillText('冰凍中！'+(G.cls==='priest'?'（E 驅散自己）':''),W/2,H/2-160);}
+ if(G.tutorial)drawTutorialGuide();
  ctx.fillStyle='#889';ctx.font='12px sans-serif';ctx.textAlign='right';ctx.fillText('右鍵移動 · 左鍵選取 · Q W E R 空白鍵 · 黃條可打斷 / 紅條請閃避',W-12,H-8);
+}
+function drawTutorialGuide(){
+ const t=G.tutorial;
+ if(t.complete){
+  const w=Math.min(500,W-32),h=112,x=(W-w)/2,y=H*.37;
+  ctx.fillStyle='rgba(7,10,16,.94)';rr(x,y,w,h,12);ctx.fill();ctx.strokeStyle='#f4c542';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle='#f4c542';ctx.textAlign='center';ctx.font='bold 25px sans-serif';ctx.fillText('完成實戰訓練！',W/2,y+43);
+  ctx.fillStyle='#e2d9c5';ctx.font='14px sans-serif';ctx.fillText('做得好，冒險者。即將返回遊戲大廳…',W/2,y+75);
+  return;
+ }
+ const steps=['移動走位','鎖定與施法','打斷黃色讀條','抵禦紅色大招'];
+ const instructions=[
+  '使用滑鼠右鍵，移動到場地上的綠色光圈。',
+  t.message||'左鍵鎖定教官，再按 Q 施放職業技能。',
+  '讀條結束前按 E 打斷黃色施法；錯過則重播。',
+  '紅色讀條結束前按 Space 開啟 5 秒無敵。'
+ ];
+ const w=Math.min(600,W-28),h=84,x=(W-w)/2,y=68;
+ ctx.fillStyle='rgba(7,10,16,.88)';rr(x,y,w,h,9);ctx.fill();ctx.strokeStyle=t.step===3?'#f5c518':t.step===4?'#e34242':'#8c7544';ctx.lineWidth=1.5;ctx.stroke();
+ ctx.textAlign='left';ctx.fillStyle='#f4c542';ctx.font='bold 13px sans-serif';ctx.fillText('新手實戰教學 · '+String(t.step).padStart(2,'0')+' / 04　'+steps[t.step-1],x+16,y+24);
+ ctx.fillStyle='#eee6d4';ctx.font='13px sans-serif';ctx.fillText(instructions[t.step-1],x+16,y+51);
+ ctx.fillStyle='#8790a0';ctx.font='10px sans-serif';ctx.fillText('使用目前選定職業：'+G.C.name,x+16,y+70);
 }
 function drawBuffRow(u,x,y,s){let i=0;for(const bf of u.buffs){const xx=x+i*(s+3);drawIcon(bf.icon,xx,y,s);ctx.strokeStyle=bf.debuff?'#f33':'#3f3';ctx.lineWidth=1.5;ctx.strokeRect(xx,y,s,s);ctx.fillStyle='#fff';ctx.font=`bold ${Math.max(9,s*.45)}px sans-serif`;ctx.textAlign='center';ctx.strokeStyle='#000';ctx.lineWidth=3;const tx=bf.stacks?'×'+bf.stacks:Math.ceil(bf.t);ctx.strokeText(tx,xx+s/2,y+s-2);ctx.fillText(tx,xx+s/2,y+s-2);i++;}}
 function draw(dt){
  ctx.save();if(shake>0){ctx.translate(rnd(-shake,shake),rnd(-shake,shake));shake=Math.max(0,shake-dt*40);}
  drawArena();drawZones();
+ if(G.tutorial&&G.tutorial.step===1){const s=G.tutorial.spot,pulse=1+Math.sin(G.time*4)*.08;ctx.save();ctx.fillStyle='rgba(80,255,110,.14)';ctx.strokeStyle='rgba(110,255,135,.95)';ctx.lineWidth=3;ctx.shadowColor='#65ff81';ctx.shadowBlur=22;ctx.beginPath();ctx.ellipse(s.x,s.y,52*pulse,27*pulse,0,0,7);ctx.fill();ctx.stroke();ctx.restore();}
  if(G.marker){const m=G.marker,f=m.t/.6;ctx.strokeStyle=`rgba(80,255,80,${1-f})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(m.x,m.y,18*(1-f)+4,9*(1-f)+2,0,0,7);ctx.stroke();}
  const sorted=[...G.units].sort((a,b)=>a.y-b.y);for(const u of sorted)if(!u.boss)drawUnit(u);if(!G.boss.dead)drawUnit(G.boss);
  for(const q of projs){for(let i=0;i<q.trail.length;i++){const t=q.trail[i];ctx.globalAlpha=i/q.trail.length*.6;ctx.fillStyle=q.col;ctx.beginPath();ctx.arc(t.x,t.y,q.size*i/q.trail.length,0,7);ctx.fill();}ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(q.x,q.y,q.size*.5,0,7);ctx.fill();ctx.fillStyle=q.col;ctx.beginPath();ctx.arc(q.x,q.y,q.size,0,7);ctx.globalAlpha=.7;ctx.fill();ctx.globalAlpha=1;}
@@ -649,4 +743,4 @@ requestAnimationFrame(loop);
 // 測試用掛鉤
 window.__startGame=startGame;window.__useSkill=useSkill;window.__G=()=>G;window.__speed=v=>speedMul=v;
 window.__setClass=key=>{if(CLASSES[key])selCls=key;};
-window.IBGame={classes:CLASSES,bosses:BOSSES,space:SPACE,getProgress:getProg,getBestTimes: getBestTimes,recordBestTime:recordBestTime,startGame:startGame,setClass:key=>{if(CLASSES[key])selCls=key;}};
+window.IBGame={classes:CLASSES,bosses:BOSSES,space:SPACE,getProgress:getProg,getBestTimes:getBestTimes,recordBestTime:recordBestTime,startGame:startGame,startTutorial:startTutorial,setClass:key=>{if(CLASSES[key])selCls=key;}};
