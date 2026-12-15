@@ -33,7 +33,8 @@
     </section>
     <section class="lobby-panel deployment-panel">
       <div class="panel-heading"><span class="eyebrow">02 · DEPLOYMENT</span><h1>出戰中心</h1><p>女王的試煉或五人討伐，任你選擇。</p></div>
-      <div class="mode-actions"><button class="mode-tile" id="soloMode" type="button"><span class="mode-icon">⚔</span><span><strong>單人試煉</strong><small>SOLO TRIAL · 挑戰女王並解鎖下一關</small></span><b>展開試煉 →</b></button>
+      <div class="mode-actions"><button class="mode-tile tutorial-tile" id="tutorialMode" type="button"><span class="mode-icon">✦</span><span><strong>新手實戰教學</strong><small>TUTORIAL · 約 60 秒熟悉戰場操作</small></span><b>開始教學 →</b></button>
+        <button class="mode-tile" id="soloMode" type="button"><span class="mode-icon">⚔</span><span><strong>單人試煉</strong><small>SOLO TRIAL · 挑戰女王並解鎖下一關</small></span><b>展開試煉 →</b></button>
         <div id="soloBosses" class="solo-bosses hidden"><label class="free"><input type="checkbox" id="free"> 自由挑戰（解鎖全部女王）</label><div id="soloBossList" class="solo-boss-list"></div></div>
         <button class="mode-tile raid-tile" id="multiMode" type="button"><span class="mode-icon">♜</span><span><strong>五人聯機討伐</strong><small>MULTIPLAYER RAID · 最多 5 位冒險者</small></span><b>建立 / 加入 →</b></button>
         <p id="modeMessage" class="mode-message" role="status" aria-live="polite"></p>

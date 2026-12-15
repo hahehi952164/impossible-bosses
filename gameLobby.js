@@ -198,6 +198,7 @@
     $('soloBosses').classList.toggle('hidden');
     if (!$('soloBosses').classList.contains('hidden')) renderSoloTrials();
   });
+  $('tutorialMode').addEventListener('click', () => game.startTutorial(selectedClass));
   $('free').addEventListener('change', renderSoloTrials);
   if (window.IBAuth) window.IBAuth.onChange(renderLobby);
   window.renderGameLobby = renderLobby;
