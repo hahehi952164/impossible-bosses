@@ -4,6 +4,17 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W=0,H=0;function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}addEventListener('resize',resize);resize();
 const rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),pick=a=>a[Math.floor(Math.random()*a.length)];
 const $=id=>document.getElementById(id);
+let rangeEnabled=true;try{rangeEnabled=localStorage.getItem('ib2_ranges')!=='off';}catch(_){}
+function syncRangeToggle(){
+ for(const [id,label] of [['rangeToggleLobby','攻擊/施法範圍'],['rangeToggleBattle','範圍圈']]){
+  const button=$(id);if(button)button.textContent=`🎯 ${label}：${rangeEnabled?'開':'關'}`;
+ }
+ if(window.IBBattle3D&&window.IBBattle3D.setRangesEnabled)window.IBBattle3D.setRangesEnabled(rangeEnabled);
+}
+for(const id of ['rangeToggleLobby','rangeToggleBattle']){
+ const button=$(id);if(button)button.addEventListener('click',()=>{rangeEnabled=!rangeEnabled;try{localStorage.setItem('ib2_ranges',rangeEnabled?'on':'off');}catch(_){}syncRangeToggle();});
+}
+syncRangeToggle();
 const CLASSES={
 warrior:{name:'戰士',color:'#c79c6e',hp:5200,mana:100,armor:0.35,speed:150,range:70,desc:'坦克。高血量、高護甲。以怒氣施放技能，產生大量仇恨。',
  skills:[{k:'Q',n:'英勇打擊',cd:1.5,cost:0,range:80,d:'近戰重擊，產生大量仇恨並獲得怒氣'},{k:'W',n:'盾牆',cd:20,cost:30,d:'4 秒內受到傷害降低 60%'},{k:'E',n:'衝鋒',cd:12,cost:10,range:420,d:'衝向目標，暈眩並打斷 Boss 施法'},{k:'R',n:'破釜沉舟',cd:45,cost:20,d:'10 秒內最大生命提高 30% 並回復生命'}]},
@@ -55,6 +66,7 @@ function startGame(key,bi){
  const boss=unit({name:B.name,B,maxhp:hp,baseHp:hp,armor:0,r:46,team:1,boss:true,x:h.x,y:h.y,cast:null,swingT:3,stun:0,rage:0,threatTable:new Map(),
   nY:rnd(9,12),nR:rnd(6,9),nM:B.id==='dragon'?15:B.id==='vamp'?8:B.id==='fire'?10:99,ult:null,untarget:false,fly:0});
  G={cls:key,bi,B,C,p,boss,units:[p,boss],allies:[],target:boss,marker:null,dmgLog:[],healLog:[],time:0,over:null,zones:[],pillars:[],msg:null,deco:makeDeco(B.id),fightT:0};
+ document.body.classList.add('in-battle');
  if(key==='priest'){
   const t=unit({name:'AI 坦克',cls:'warrior',color:'#c79c6e',maxhp:6500,baseHp:6500,armor:.4,speed:150,r:17,team:0,ai:'tank',x:W/2-60,y:h.y+150,range:80,auto:0});
   const d=unit({name:'AI 輸出',cls:'frost',color:'#69ccf0',maxhp:2800,baseHp:2800,armor:.05,speed:150,r:15,team:0,ai:'dps',x:W/2+160,y:h.y+200,range:430,auto:0});
@@ -62,7 +74,7 @@ function startGame(key,bi){
  }
  parts.length=floats.length=projs.length=rings.length=beams.length=slashes.length=0;
  for(const id of['menu','levels','end'])if($(id))$(id).classList.add('hidden');
- $('bQuit').style.display='block';$('battleSoundToggle').style.display='block';
+ $('bQuit').style.display='block';$('battleSoundToggle').style.display='block';$('rangeToggleBattle').style.display='block';
 }
 function tutorialSetStep(step,message){
  const t=G.tutorial,b=G.boss;
@@ -80,14 +92,15 @@ function startTutorial(key){
  const boss=unit({name:B.name,B,maxhp:10000000,baseHp:10000000,hp:10000000,armor:0,r:35,team:1,boss:true,dummy:true,x:h.x,y:h.y,cast:null,swingT:999,stun:0,rage:0,threatTable:new Map(),nY:99,nR:99,nM:99,untarget:false,fly:0});
  G={cls:p.cls,bi:-1,B,C,p,boss,units:[p,boss],allies:[],target:null,marker:null,dmgLog:[],healLog:[],time:0,over:null,zones:[],pillars:[],msg:null,deco:makeDeco('training'),fightT:0,
   tutorial:{step:1,spot,message:'使用滑鼠右鍵，移動到場地上的綠色光圈。',moveCommand:false,complete:false}};
+ document.body.classList.add('in-battle');
  parts.length=floats.length=projs.length=rings.length=beams.length=slashes.length=0;
  for(const id of['menu','levels','end'])if($(id))$(id).classList.add('hidden');
- $('bQuit').textContent='離開教學（返回大廳）';$('bQuit').style.display='block';$('battleSoundToggle').style.display='block';
+ $('bQuit').textContent='離開教學（返回大廳）';$('bQuit').style.display='block';$('battleSoundToggle').style.display='block';$('rangeToggleBattle').style.display='block';
  $('bQuit').onclick=leaveTutorial;
 }
 function leaveTutorial(){
  if(!G||!G.tutorial)return;
- G=null;$('bQuit').style.display='none';$('battleSoundToggle').style.display='none';$('bQuit').textContent='返回遊戲大廳';
+ G=null;document.body.classList.remove('in-battle');$('bQuit').style.display='none';$('battleSoundToggle').style.display='none';$('rangeToggleBattle').style.display='none';$('bQuit').textContent='返回遊戲大廳';
  $('bQuit').onclick=showLevels;
  $('end').classList.add('hidden');$('menu').classList.remove('hidden');
  if(window.renderGameLobby)window.renderGameLobby();
@@ -126,7 +139,7 @@ function endGame(win){if(G.over)return;G.over=win?'win':'lose';
  setTimeout(()=>{if(!G)return;$('end').classList.remove('hidden');$('endT').textContent=win?'勝利！':'戰敗';$('endT').style.color=win?'#ffd54a':'#f44';
   const t=Math.floor(G.time);$('endS').textContent=`${G.B.name} · ${G.C.name} · 戰鬥時間 ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`+(win?'':` · Boss 剩餘 ${(G.boss.hp/G.boss.maxhp*100).toFixed(1)}%`);
   const ni=G.bi+1;$('bNext').disabled=!(ni<BOSSES.length&&(ni<=getProg()||$('free').checked));},win?1400:900);}
-function showLevels(){G=null;$('bQuit').style.display='none';$('battleSoundToggle').style.display='none';$('bQuit').textContent='返回遊戲大廳';$('end').classList.add('hidden');$('menu').classList.remove('hidden');if(window.renderGameLobby)window.renderGameLobby();}
+function showLevels(){G=null;document.body.classList.remove('in-battle');$('bQuit').style.display='none';$('battleSoundToggle').style.display='none';$('rangeToggleBattle').style.display='none';$('bQuit').textContent='返回遊戲大廳';$('end').classList.add('hidden');$('menu').classList.remove('hidden');if(window.renderGameLobby)window.renderGameLobby();}
 $('bQuit').onclick=()=>G&&G.tutorial?leaveTutorial():showLevels();$('bLv').onclick=showLevels;
 $('bRetry').onclick=()=>startGame(selCls,lastBoss);
 $('bNext').onclick=()=>{if(lastBoss+1<BOSSES.length)startGame(selCls,lastBoss+1);};
@@ -187,12 +200,13 @@ function frozen(u){return !!hasBuff(u,'frozen');}
 function useSkill(i){
  const p=G.p;if(p.dead||G.over)return;
  const s=i===4?SPACE:G.C.skills[i];
+ G.rangeSkill=s;G.rangeSkillUntil=G.time+1.25;
  if(G.tutorial&&G.tutorial.step===2&&i===0&&G.target!==G.boss){flashMsg('先用滑鼠左鍵鎖定教學木樁教官。');return;}
  if(frozen(p)&&i!==4&&!(G.cls==='priest'&&i===2)){flashMsg('冰凍中！');return;}
  if(p.cds[i]>0){flashMsg('技能冷卻中');return;}
  if(p.mana<s.cost){flashMsg(G.cls==='warrior'?'怒氣不足':'法力不足');return;}
  if(p.channel&&i!==4){flashMsg('正在引導');return;}
- const b=enemyTarget(),B=G.boss;
+ const b=enemyTarget(),B=G.boss;if(b&&b.team===1)p.face=Math.atan2(b.y-p.y,b.x-p.x);
  const need=(r,t)=>{t=t||b;if(dist(p,t)>r+t.r){flashMsg('距離太遠');return false;}return true;};
  const go=()=>{p.mana-=s.cost;p.cds[i]=s.cd;};
  if(i===4){go();addBuff(p,{id:'bubble',name:'神聖庇護',dur:5,icon:'bubble'});burst(p.x,p.y,'#ffd700',40,220);sound('shield');return;}
@@ -294,13 +308,13 @@ function update(dt){
    if(ch.t>=ch.dur){if(G.cls==='priest'){for(const u of G.units)if(u.team===0){if(u.dead){u.dead=false;u.hp=maxHp(u)*.6;floatTxt(u.x,u.y-40,'復活！','#ffd',true);burst(u.x,u.y,'#ffd',40,200);}else heal(p,u,1500);}ring(p.x,p.y,350,'#ffe9a0');}p.channel=null;}}
   // auto attack on current enemy target
   p.auto-=dt;const et=enemyTarget();
-  if(p.auto<=0&&!frozen(p)&&et&&!et.untarget&&dist(p,et)<p.range+et.r&&!p.cast&&!p.channel){p.auto=G.cls==='warrior'?1.6:1.8;
+  if(p.auto<=0&&!frozen(p)&&et&&!et.untarget&&dist(p,et)<p.range+et.r&&!p.cast&&!p.channel){p.auto=G.cls==='warrior'?1.6:1.8;p.face=Math.atan2(et.y-p.y,et.x-p.x);p.swing=.25;
    if(G.cls==='warrior'){damage(p,et,140,{threat:3});p.mana=Math.min(100,p.mana+8);p.swing=.25;slashAt(et.x,et.y,Math.atan2(et.y-p.y,et.x-p.x),'sword','#ffd36b');sound('slash');}
    else if(G.cls==='druid'&&hasBuff(p,'bear')){damage(p,et,180,{threat:3});p.swing=.25;slashAt(et.x,et.y,Math.atan2(et.y-p.y,et.x-p.x),'claw','#c7945e');sound('slash');}
    else{const type=G.cls==='fire'?'fireball':G.cls==='frost'?'ice':G.cls==='priest'?'holy':'nature';proj(p,et,{col:G.C.color,size:5,speed:650,dmg:G.cls==='priest'?80:90,type});if(type==='fireball')sound('fireball');}}
  }
  if(G.netHost)for(const u of G.units){if(!u.player||u===p||u.dead)continue;u.auto=(u.auto||0)-dt;const target=G.boss;if(u.auto>0||target.dead||target.untarget||dist(u,target)>=u.range+target.r)continue;
-  const cls=CLASSES[u.cls]?u.cls:'warrior';u.auto=cls==='warrior'?1.6:1.8;
+  const cls=CLASSES[u.cls]?u.cls:'warrior';u.auto=cls==='warrior'?1.6:1.8;u.face=Math.atan2(target.y-u.y,target.x-u.x);u.swing=.25;
   if(cls==='warrior'){damage(u,target,140,{threat:3});u.swing=.25;slashAt(target.x,target.y,Math.atan2(target.y-u.y,target.x-u.x),'sword','#ffd36b');}
   else{const type=cls==='fire'?'fireball':cls==='frost'?'ice':cls==='priest'?'holy':'nature';proj(u,target,{col:u.color||CLASSES[cls].color,size:5,speed:650,dmg:cls==='priest'?80:90,type});}
  }
@@ -639,7 +653,7 @@ function drawUnit(u){
  if(u.boss){
   if(u.untarget&&u.B.id==='vamp'){ // bat swarm
    for(let i=0;i<26;i++){const a=G.time*(1.5+i%3*.4)+i*.9,r=30+(i*13)%60,x=u.x+Math.cos(a)*r,y=u.y+Math.sin(a*1.3)*r*.6-10;const fl=Math.sin(G.time*20+i)*5;ctx.fillStyle=i%4?'#2a0820':'#801030';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-10,y-4-fl);ctx.lineTo(x-4,y+2);ctx.lineTo(x,y+4);ctx.lineTo(x+4,y+2);ctx.lineTo(x+10,y-4-fl);ctx.closePath();ctx.fill();}
-  }else if(u.dummy)drawTrainingDummy(u);else{
+  }else if(u.dummy){if(!window.IBBattle3D||!window.IBBattle3D.ready)drawTrainingDummy(u);}else if(!window.IBBattle3D||!window.IBBattle3D.ready){
    drawBossHalo(u);
    const drawn=window.IBArt&&window.IBArt.drawQueen(ctx,u.B.id,u.x,u.y-fy,164,244,{time:G.time,flip:Math.cos(u.face||0)<0,flash:u.flash});
    if(!drawn)drawBossBody(u,ctx,G.time,1);
@@ -649,14 +663,15 @@ function drawUnit(u){
   drawBossOverhead(u);return;
  }
  ctx.save();ctx.translate(u.x,u.y);
- if(u.add){ctx.fillStyle=u.flash>0?'#fff':'#a5521e';ctx.beginPath();ctx.arc(0,0,u.r,0,7);ctx.fill();ctx.strokeStyle='#300';ctx.lineWidth=2;ctx.stroke();
+ if(u.add){if(!window.IBBattle3D||!window.IBBattle3D.ready){ctx.fillStyle=u.flash>0?'#fff':'#a5521e';ctx.beginPath();ctx.arc(0,0,u.r,0,7);ctx.fill();ctx.strokeStyle='#300';ctx.lineWidth=2;ctx.stroke();
   ctx.rotate(u.face);ctx.fillStyle='#7a3510';for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(-4,s*8);ctx.lineTo(-22,s*24);ctx.lineTo(-10,s*6);ctx.fill();}
   ctx.fillStyle='#c86a2a';ctx.beginPath();ctx.moveTo(u.r-2,-6);ctx.lineTo(u.r+12,0);ctx.lineTo(u.r-2,6);ctx.fill();ctx.fillStyle='#ff0';ctx.fillRect(6,-6,3,3);ctx.fillRect(6,3,3,3);
   if(u.swing>0){ctx.strokeStyle='#fa6';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,u.r+10,-1+u.swing*4,u.swing*4);ctx.stroke();}
-  ctx.restore();bar(u.x-22,u.y-u.r-12,44,5,u.hp/u.maxhp,'#e33');ctx.fillStyle='#fca';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText('小龍人',u.x,u.y-u.r-16);return;}
+  ctx.restore();}bar(u.x-22,u.y-u.r-12,44,5,u.hp/u.maxhp,'#e33');ctx.fillStyle='#fca';ctx.font='11px sans-serif';ctx.textAlign='center';ctx.fillText('小龍人',u.x,u.y-u.r-16);return;}
  const bear=hasBuff(u,'bear'),r=bear?u.r*1.5:u.r;
  const detailed=!!(window.IBArt&&(u.player||u.ai));
- if(detailed)window.IBArt.drawClass(ctx,u.cls||(u.ai==='dps'?'frost':'warrior'),0,0,u.r,G.time,{bear,flash:u.flash>0,flip:Math.cos(u.face||0)<0});
+ if(window.IBBattle3D&&window.IBBattle3D.ready){}
+ else if(detailed)window.IBArt.drawClass(ctx,u.cls||(u.ai==='dps'?'frost':'warrior'),0,0,u.r,G.time,{bear,flash:u.flash>0,flip:Math.cos(u.face||0)<0});
  else{
   ctx.fillStyle=u.flash>0?'#fff':(bear?'#7a4a22':u.color);ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.stroke();
   if(bear){ctx.fillStyle='#7a4a22';ctx.beginPath();ctx.arc(-r*.7,-r*.7,r*.35,0,7);ctx.arc(r*.7,-r*.7,r*.35,0,7);ctx.fill();}
@@ -672,9 +687,9 @@ function drawUnit(u){
  const br=hasBuff(u,'brand');if(br){ctx.strokeStyle=`rgba(255,120,0,${.6+.4*Math.sin(G.time*14)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,62,0,7);ctx.stroke();ctx.fillStyle='#fb4';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('🔥'+br.t.toFixed(1),0,-r-36);}
  const cd=hasBuff(u,'cold');if(cd){ctx.fillStyle='#bff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeText('❄'+cd.stacks,r+10,-r);ctx.fillText('❄'+cd.stacks,r+10,-r);}
  ctx.restore();
- const overhead=detailed?u.r*2.7:u.r+16,w=44;bar(u.x-w/2,u.y-overhead,w,5,u.hp/maxHp(u),'#3c3');ctx.fillStyle='#ddd';ctx.font='11px sans-serif';ctx.textAlign='center';if(!u.player)ctx.fillText(u.name,u.x,u.y-(detailed?u.r*2.95:u.r+20));
+ const overhead=window.IBBattle3D&&window.IBBattle3D.ready?Math.max(u.r+24,82):(detailed?u.r*2.7:u.r+16),w=44;bar(u.x-w/2,u.y-overhead,w,5,u.hp/maxHp(u),'#3c3');ctx.fillStyle='#ddd';ctx.font='11px sans-serif';ctx.textAlign='center';if(!u.player)ctx.fillText(u.name,u.x,u.y-(window.IBBattle3D&&window.IBBattle3D.ready?overhead+4:(detailed?u.r*2.95:u.r+20)));
 }
-function drawBossOverhead(b){const fy=(b.fly||0)*70,w=190,x=b.x-w/2,offset=!b.dummy&&window.IBArt?274:b.r+62+(b.B.id==='dragon'?20:0);let y=b.y-fy-offset;y=Math.max(y,70);
+function drawBossOverhead(b){const fy=(b.fly||0)*70,w=190,x=b.x-w/2,threeD=!!(window.IBBattle3D&&window.IBBattle3D.ready),offset=threeD?(b.dummy?b.r+62:138):(!b.dummy&&window.IBArt?274:b.r+62+(b.B.id==='dragon'?20:0));let y=b.y-fy-offset;y=Math.max(y,70);
  ctx.fillStyle='rgba(0,0,0,.6)';rr(x-6,y-20,w+12,b.cast?66:46,6);ctx.fill();
  ctx.fillStyle=b.B.color;ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(b.name+(b.untarget?'（無法選取）':''),b.x,y-6);
  bar(x,y,w,12,b.hp/b.maxhp,'#d22','#300');ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.fillText(`${Math.ceil(b.hp).toLocaleString()}  ${(b.hp/b.maxhp*100).toFixed(1)}%`,b.x,y+10);
@@ -729,6 +744,7 @@ function drawUI(){
   if(mouse.x>x&&mouse.x<x+s&&mouse.y>by&&mouse.y<by+s)hover=sk;
  }
  if(hover){const t=`${hover.n}  （冷卻 ${hover.cd}s${hover.cost?'，消耗 '+hover.cost:''}）`,t2=hover.d;ctx.font='13px sans-serif';const w=Math.max(ctx.measureText(t).width,ctx.measureText(t2).width)+20;const x=clamp(mouse.x-w/2,5,W-w-5);ctx.fillStyle='rgba(0,0,0,.9)';rr(x,by-100,w,48,6);ctx.fill();ctx.strokeStyle='#c9a45a';ctx.stroke();ctx.fillStyle='#ffd';ctx.textAlign='left';ctx.fillText(t,x+10,by-80);ctx.fillStyle='#ccc';ctx.fillText(t2,x+10,by-62);}
+ G.rangeSkill=hover||(G.rangeSkillUntil>G.time?G.rangeSkill:null);
  // stats
  const win=Math.max(1,G.time),sum=(a,f)=>a.reduce((s,x)=>s+(f(x)?x.a:0),0);
  const my=sum(G.dmgLog,x=>x.src===0&&x.t>G.time-10)/Math.min(10,win),ally=sum(G.dmgLog,x=>x.src===1&&x.t>G.time-10)/Math.min(10,win),hl=sum(G.healLog,x=>x.t>G.time-10)/Math.min(10,win);
@@ -778,8 +794,8 @@ function drawTutorialGuide(){
 }
 function drawBuffRow(u,x,y,s){let i=0;for(const bf of u.buffs){const xx=x+i*(s+3);drawIcon(bf.icon,xx,y,s);ctx.strokeStyle=bf.debuff?'#f33':'#3f3';ctx.lineWidth=1.5;ctx.strokeRect(xx,y,s,s);ctx.fillStyle='#fff';ctx.font=`bold ${Math.max(9,s*.45)}px sans-serif`;ctx.textAlign='center';ctx.strokeStyle='#000';ctx.lineWidth=3;const tx=bf.stacks?'×'+bf.stacks:Math.ceil(bf.t);ctx.strokeText(tx,xx+s/2,y+s-2);ctx.fillText(tx,xx+s/2,y+s-2);i++;}}
 function draw(dt){
- ctx.save();if(shake>0){ctx.translate(rnd(-shake,shake),rnd(-shake,shake));shake=Math.max(0,shake-dt*40);}
- drawArena();drawZones();
+ ctx.clearRect(0,0,W,H);ctx.save();if(shake>0){ctx.translate(rnd(-shake,shake),rnd(-shake,shake));shake=Math.max(0,shake-dt*40);}
+ if(!window.IBBattle3D||!window.IBBattle3D.ready)drawArena();drawZones();
  if(G.tutorial&&G.tutorial.step===1){const s=G.tutorial.spot,pulse=1+Math.sin(G.time*4)*.08;ctx.save();ctx.fillStyle='rgba(80,255,110,.14)';ctx.strokeStyle='rgba(110,255,135,.95)';ctx.lineWidth=3;ctx.shadowColor='#65ff81';ctx.shadowBlur=22;ctx.beginPath();ctx.ellipse(s.x,s.y,52*pulse,27*pulse,0,0,7);ctx.fill();ctx.stroke();ctx.restore();}
  if(G.marker){const m=G.marker,f=m.t/.6;ctx.strokeStyle=`rgba(80,255,80,${1-f})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(m.x,m.y,18*(1-f)+4,9*(1-f)+2,0,0,7);ctx.stroke();}
  const sorted=[...G.units].sort((a,b)=>a.y-b.y);for(const u of sorted)if(!u.boss)drawUnit(u);if(!G.boss.dead)drawUnit(G.boss);
@@ -793,7 +809,23 @@ function draw(dt){
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
  ctx.textAlign='center';for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;if(f.t>1.1){floats.splice(i,1);continue;}const sc=f.big?1+Math.max(0,.3-f.t)*3:1;ctx.globalAlpha=Math.min(1,(1.1-f.t)*2);ctx.font=`bold ${Math.round((f.big?26:16)*sc)}px sans-serif`;ctx.lineWidth=3;ctx.strokeStyle='#000';const y=f.y-f.t*50;ctx.strokeText(f.txt,f.x,y);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,y);}
  ctx.globalAlpha=1;ctx.restore();
+ if(!window.IBBattle3D||!window.IBBattle3D.ready)drawRangePreview();
  drawUI();
+ if(window.IBBattle3D&&window.IBBattle3D.ready)window.IBBattle3D.render(G,dt);
+}
+function drawRangePreview(){
+ if(!rangeEnabled||!G||G.p.dead)return;
+ const p=G.p;
+ function circle(radius,color,fill){
+  ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+ }
+ circle(p.range||80,'rgba(125,228,255,.55)','rgba(80,190,255,.08)');
+ const skill=G.rangeSkill;if(!skill)return;
+ const range=Math.max(70,Number(skill.range)||(skill.n==='冰霜爆擊'?200:180));
+ if(skill.n==='龍息術'){
+  ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,range,p.face-.46,p.face+.46);ctx.closePath();
+  ctx.fillStyle='rgba(255,100,42,.2)';ctx.fill();ctx.strokeStyle='rgba(255,180,80,.8)';ctx.stroke();
+ }else circle(range,'rgba(255,212,92,.65)','rgba(255,190,60,.08)');
 }
 let last=performance.now(),speedMul=1;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;

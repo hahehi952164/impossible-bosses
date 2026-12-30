@@ -27,6 +27,7 @@
 - **移動：**滑鼠右鍵。
 - **選取目標：**滑鼠左鍵。
 - **施放技能：**`Q`、`W`、`E`、`R`、`Space`。各職業技能與冷卻／資源消耗可在大廳查看。
+- **3D 戰場與範圍提示：**戰鬥以 Three.js CDN 繪製俯視 3D 競技場及骨架關節角色，原有 Canvas 仍負責 HUD、血條、特效與輸入。右上角或大廳的「🎯 攻擊/施法範圍」按鈕可切換腳下普攻射程與技能距離提示；設定保存在本機瀏覽器。需要網路載入 Three.js CDN；載入失敗時保留原 2D 戰鬥畫面。
 - **單人試煉：**擊敗 Boss 解鎖下一關；勾選「自由挑戰」可選擇所有關卡。牧師單人戰鬥會召喚 AI 隊友。
 - **五人聯機討伐：**建立房間後分享五位英數字房號，或輸入房號加入。房間最多五人；玩家可選擇職業並切換準備狀態，房主選擇 Boss 後開始戰鬥。聯機功能使用 Supabase Realtime，必須登入 Supabase 帳號。
 - **進度與最佳時間：**登入玩家的 Boss 解鎖進度同步至 Supabase `profiles.progress`；最佳通關時間依玩家帳號儲存在本機瀏覽器。訪客進度使用 localStorage `ib2_progress`。
@@ -43,7 +44,7 @@ Boss 頭上會顯示生命、怒氣（0–100）與施法讀條。怒氣會隨�
 ## 專案檔案
 
 - `index.html`、`style.css`、`auth.css`：遊戲、登入與大廳介面。
-- `game.js`：戰鬥、Boss AI、職業技能、彈道效果及新手教學。
+- `game.js`、`battle3d.js`：戰鬥模擬、Boss AI、職業技能、彈道效果及新手教學；Three.js 戰場渲染與 3D 角色動畫。
 - `artAssets.js`、`soundEffects.js`：女王與職業 Canvas 立繪、程式合成音效及音效開關。Boss PNG 白底會在瀏覽器端去背；卡面會優先讀取已提交的 JPEG，亦支援同名 PNG。
 - `gameLobby.js`、`multiplayer.js`：大廳互動、聯機房間與戰鬥同步。
 - `supabaseClient.js`、`cloudProgress.js`：登入、雲端通關進度及 Supabase 客戶端。

@@ -1,5 +1,11 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC",sans-serif;color:#eee;user-select:none}
 canvas{display:block}
+#world3d{position:fixed;inset:0;z-index:0;pointer-events:none}
+#c{position:fixed;inset:0;z-index:1;background:transparent}
+body:not(.in-battle) #world3d{display:none}
+.range-toggle{padding:7px 10px;border:1px solid #8e713f;border-radius:18px;background:#171820;color:#f2d48a;font:inherit;font-size:10px;white-space:nowrap;cursor:pointer}
+.range-toggle:hover{border-color:#f4c542;background:#282315}
+.battle-range-toggle{top:48px;right:10px;z-index:4;font-size:12px;display:none}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(#1b2338,#05070c);z-index:5}
 .screen.overlay{background:rgba(0,0,0,.72)}
 .hidden{display:none!important}

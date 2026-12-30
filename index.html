@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><title>Impossible Bosses 2 — 四大女王</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="auth.css"></head><body>
-<canvas id="c"></canvas>
+<canvas id="world3d" aria-hidden="true"></canvas><canvas id="c"></canvas>
 <div id="authScreen" class="screen auth-screen">
   <section class="auth-panel">
     <div class="auth-eyebrow">THE FOUR QUEENS · ACCOUNT GATEWAY</div>
@@ -22,7 +22,7 @@
 <div id="menu" class="screen game-lobby hidden">
   <header class="lobby-topbar">
     <div class="lobby-brand"><span class="brand-mark">IV</span><div><strong>IMPOSSIBLE BOSSES</strong><small>THE FOUR QUEENS · ETERNAL TRIALS</small></div></div>
-    <div class="lobby-account"><span class="topbar-label">冒險者</span><strong id="lobbyPlayerName">訪客</strong><span class="progress-badge">通關進度 <b id="lobbyProgress">0/4</b></span><button class="sound-toggle" type="button" aria-label="切換音效">🔊 音效開啟</button><div id="accountBadge" class="account-badge"><span id="accountEmail"></span><button id="logoutButton" type="button">登出</button></div></div>
+    <div class="lobby-account"><span class="topbar-label">冒險者</span><strong id="lobbyPlayerName">訪客</strong><span class="progress-badge">通關進度 <b id="lobbyProgress">0/4</b></span><button id="rangeToggleLobby" class="range-toggle" type="button">🎯 攻擊/施法範圍：開</button><button class="sound-toggle" type="button" aria-label="切換音效">🔊 音效開啟</button><div id="accountBadge" class="account-badge"><span id="accountEmail"></span><button id="logoutButton" type="button">登出</button></div></div>
   </header>
   <main class="lobby-columns">
     <section class="lobby-panel hero-panel">
@@ -54,10 +54,13 @@
 <button class="mbtn" id="bRetry">重試</button><button class="mbtn" id="bNext">下一個 Boss</button><button class="mbtn" id="bLv">返回遊戲大廳</button></div></div>
 <button class="btn" id="bQuit" style="top:10px;right:10px;display:none">返回遊戲大廳</button>
 <button id="battleSoundToggle" class="btn sound-toggle battle-sound-toggle" type="button" aria-label="切換音效">🔊 音效開啟</button>
+<button id="rangeToggleBattle" class="btn range-toggle battle-range-toggle" type="button">🎯 範圍圈：開</button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="supabaseClient.js"></script>
 <script src="artAssets.js"></script>
 <script src="soundEffects.js"></script>
+<script src="battle3d.js"></script>
 <script src="game.js"></script>
 <script src="cloudProgress.js"></script>
 <script src="gameLobby.js"></script>
