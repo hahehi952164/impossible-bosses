@@ -42,6 +42,9 @@ body{background:#070a12}
 .lobby-account>strong{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff4d8}
 .progress-badge{padding:7px 10px;border:1px solid #c09b4d66;border-radius:18px;background:#d3a82b12;color:#c9b57d;font-size:11px;white-space:nowrap}
 .progress-badge b{margin-left:4px;color:#f4c542}
+.sound-toggle{padding:7px 10px;border:1px solid #8e713f;border-radius:18px;background:#171820;color:#f2d48a;font:inherit;font-size:11px;white-space:nowrap;cursor:pointer}
+.sound-toggle:hover{border-color:#f4c542;background:#282315}
+.battle-sound-toggle{top:10px;right:132px;z-index:4;display:none;font-size:13px}
 #menu .account-badge{position:static;z-index:auto;max-width:none;padding:0;border:0;background:transparent;font-size:12px}
 #menu .account-badge span{display:none}
 #menu .account-badge button{padding:7px 11px;border-color:#554832;background:#171820;color:#d9c99f}
@@ -97,12 +100,20 @@ body{background:#070a12}
 .lobby-columns .lobby-actions input{width:108px;padding:8px 9px}
 .lobby-columns .lobby-actions .mbtn{margin:0;padding:8px 12px;font-size:12px}
 .boss-codex{display:grid;gap:6px}
-.codex-entry{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:9px;border:1px solid #3a4351;border-left:3px solid var(--boss-color);border-radius:6px;background:#101520;color:#e7dfd0;text-align:left;cursor:pointer}
+.codex-entry{display:grid;grid-template-columns:48px 1fr auto;grid-template-rows:auto auto;align-items:center;gap:4px 8px;padding:8px;border:1px solid #3a4351;border-left:3px solid var(--boss-color);border-radius:6px;background:#101520;color:#e7dfd0;text-align:left;cursor:pointer}
 .codex-entry:hover,.codex-entry[aria-pressed=true]{border-color:var(--boss-color);background:#1b2230;box-shadow:0 0 13px color-mix(in srgb,var(--boss-color) 15%,transparent)}
 .codex-entry strong{font-size:12px}
 .codex-entry small{color:#8f9aaa;font-size:9px}
-.codex-entry small:last-child{grid-column:1/-1;color:#d1b468}
+.codex-entry small:last-child{grid-column:2/-1;color:#d1b468}
 .codex-entry.defeated>small:nth-child(2){color:#8bc895}
+.codex-portrait{position:relative;grid-row:1/3;display:block;width:46px;height:58px;overflow:hidden;border:1px solid #b28a3b;border-radius:5px;background:#090c12;box-shadow:0 0 10px color-mix(in srgb,var(--boss-color) 20%,transparent)}
+.codex-portrait img{width:100%;height:100%;object-fit:cover;object-position:center 22%}
+.codex-portrait.locked img,.boss-detail-art.locked img{filter:brightness(.38) saturate(.5)}
+.portrait-lock,.boss-detail-art>span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-shadow:0 2px 6px #000;font-size:16px}
+.boss-detail-art{position:relative;width:100%;height:165px;margin-top:8px;overflow:hidden;border:1px solid #b28a3b;border-radius:7px;background:radial-gradient(ellipse at 50% 70%,#2d2930,#080b12 72%);box-shadow:inset 0 0 22px #d2a23b20}
+.boss-detail-art img{width:100%;height:100%;object-fit:contain;object-position:center 30%}
+.boss-detail-art>span{font-size:26px}
+.boss-detail-art:not(.locked)>span{display:none}
 .boss-detail{margin-top:13px;padding:11px;border:1px solid #30394a;border-radius:7px;background:#0b1019}
 .boss-detail h2{font-size:17px}
 .boss-detail p{margin:4px 0 0;color:#b4bdcb}
@@ -110,5 +121,5 @@ body{background:#070a12}
 .room-lobby>h1{text-align:center}
 .room-lobby>p{text-align:center}
 @media(max-width:1050px){.lobby-columns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.codex-panel{grid-column:1/-1}.boss-codex{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){#menu.game-lobby{overflow:auto}.lobby-topbar{align-items:flex-start;padding:11px 14px}.lobby-brand{gap:8px}.brand-mark{width:34px;height:34px}.lobby-brand strong{font-size:10px;letter-spacing:1px}.lobby-brand small{font-size:7px;letter-spacing:.8px}.lobby-account{flex-wrap:wrap;justify-content:flex-end;gap:6px;font-size:10px}.topbar-label{display:none}.lobby-account>strong{max-width:90px}.progress-badge{padding:5px 7px;font-size:9px}#menu .account-badge button{padding:5px 7px;font-size:10px}.lobby-columns{grid-template-columns:1fr;padding:12px;gap:11px}.codex-panel{grid-column:auto}.lobby-panel{padding:15px}.lobby-panel h1{font-size:22px}.boss-codex{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){#menu.game-lobby{overflow:auto}.lobby-topbar{align-items:flex-start;padding:11px 14px}.lobby-brand{gap:8px}.brand-mark{width:34px;height:34px}.lobby-brand strong{font-size:10px;letter-spacing:1px}.lobby-brand small{font-size:7px;letter-spacing:.8px}.lobby-account{flex-wrap:wrap;justify-content:flex-end;gap:6px;font-size:10px}.topbar-label{display:none}.lobby-account>strong{max-width:90px}.progress-badge{padding:5px 7px;font-size:9px}.sound-toggle{padding:5px 7px;font-size:9px}#menu .account-badge button{padding:5px 7px;font-size:10px}.lobby-columns{grid-template-columns:1fr;padding:12px;gap:11px}.codex-panel{grid-column:auto}.lobby-panel{padding:15px}.lobby-panel h1{font-size:22px}.boss-codex{grid-template-columns:1fr 1fr}}
 @media(max-width:400px){.mode-tile{grid-template-columns:32px 1fr;padding:10px 7px}.mode-tile>b{grid-column:2}.solo-boss-list{grid-template-columns:1fr}.hero-choice{font-size:9px}.lobby-brand small{display:none}}

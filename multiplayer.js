@@ -146,7 +146,7 @@
   function toPlainUnit(u) {
     return { id: u.netId || (u.playerId || (u.boss ? 'boss' : u.name)), playerId: u.playerId || null, name: u.name, cls: u.cls || null,
       color: u.color, x: u.x, y: u.y, tx: u.tx, ty: u.ty, hp: u.hp, maxhp: u.maxhp, baseHp: u.baseHp, mana: u.mana, maxMana: u.maxMana,
-      armor: u.armor, speed: u.speed, r: u.r, team: u.team, player: !!u.player, boss: !!u.boss, dead: !!u.dead, face: u.face,
+      armor: u.armor, speed: u.speed, r: u.r, team: u.team, player: !!u.player, boss: !!u.boss, dead: !!u.dead, face: u.face, flash: u.flash || 0,
       buffs: (u.buffs || []).map(b => ({ id: b.id, name: b.name, dur: b.dur, t: b.t, icon: b.icon, debuff: b.debuff, stacks: b.stacks })) };
   }
   function launchBattle(bossIndex, free, hostLaunch) {
@@ -182,6 +182,7 @@
     if (!channel || !isHost() || !gameStarted) return;
     const g = window.__G(); if (!g) return;
     const payload = { units: g.units.map(toPlainUnit), boss: toPlainUnit(g.boss), time: g.time, zones: g.zones, pillars: g.pillars,
+      projectiles: window.__projectiles().map(q => ({ x: q.x, y: q.y, size: q.size, col: q.col, type: q.type, trail: q.trail.slice(-10) })),
       cast: g.boss.cast && { kind: g.boss.cast.kind, name: g.boss.cast.name, t: g.boss.cast.t, dur: g.boss.cast.dur, inter: g.boss.cast.inter },
       result: g.over || null, bossIndex: g.bi };
     channel.send({ type: 'broadcast', event: 'snapshot', payload });
@@ -201,6 +202,7 @@
     g.units = g.units.filter(u => u.boss || all.some(s => s.id === u.netId));
     g.boss.hp = data.boss.hp; g.boss.maxhp = data.boss.maxhp; g.time = data.time || 0;
     g.zones = data.zones || []; g.pillars = data.pillars || [];
+    g.remoteProjs = data.projectiles || [];
     if (data.result) showBattleResult({ result: data.result, bossIndex: data.bossIndex });
   }
   function applyPlayerInput(input) {
@@ -211,8 +213,8 @@
     if (Number.isInteger(input.skill) && input.skill >= 0 && input.skill <= 4) {
       // Host applies a conservative authoritative base action; clients never author boss damage/state.
       if (input.skill === 4) u.buffs.push({ id: 'bubble', name: '神聖庇護', icon: 'bubble', t: 5, dur: 5, acc: 0 });
-      else if (input.skill === 0 && u.cls === 'warrior') { g.boss.hp = Math.max(0, g.boss.hp - 320); g.boss.threatTable.set(u, (g.boss.threatTable.get(u) || 0) + 1600); }
-      else if (input.skill === 0 && u.cls !== 'priest') g.boss.hp = Math.max(0, g.boss.hp - ({ fire: 1300, frost: 700, druid: 350 }[u.cls] || 250));
+      else if (input.skill === 0 && u.cls === 'warrior') { window.__attackVisual(u, g.boss); g.boss.hp = Math.max(0, g.boss.hp - 320); g.boss.threatTable.set(u, (g.boss.threatTable.get(u) || 0) + 1600); }
+      else if (input.skill === 0 && u.cls !== 'priest') { window.__attackVisual(u, g.boss); g.boss.hp = Math.max(0, g.boss.hp - ({ fire: 1300, frost: 700, druid: 350 }[u.cls] || 250)); }
       if (g.boss.hp <= 0 && !g.boss.dead) { g.boss.dead = true; g.over = 'win'; window.IBAuth.saveProgress(g.bi + 1).catch(console.error); channel.send({ type: 'broadcast', event: 'battle-result', payload: { result: 'win', bossIndex: g.bi } }); }
     }
   }

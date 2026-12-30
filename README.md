@@ -43,7 +43,8 @@ Boss 頭上會顯示生命、怒氣（0–100）與施法讀條。怒氣會隨�
 ## 專案檔案
 
 - `index.html`、`style.css`、`auth.css`：遊戲、登入與大廳介面。
-- `game.js`：戰鬥、Boss AI、職業技能及新手教學。
+- `game.js`：戰鬥、Boss AI、職業技能、彈道效果及新手教學。
+- `artAssets.js`、`soundEffects.js`：女王與職業 Canvas 立繪、程式合成音效及音效開關。Boss PNG 白底會在瀏覽器端去背；卡面會優先讀取已提交的 JPEG，亦支援同名 PNG。
 - `gameLobby.js`、`multiplayer.js`：大廳互動、聯機房間與戰鬥同步。
 - `supabaseClient.js`、`cloudProgress.js`：登入、雲端通關進度及 Supabase 客戶端。
 

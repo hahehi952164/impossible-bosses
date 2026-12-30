@@ -22,7 +22,7 @@
 <div id="menu" class="screen game-lobby hidden">
   <header class="lobby-topbar">
     <div class="lobby-brand"><span class="brand-mark">IV</span><div><strong>IMPOSSIBLE BOSSES</strong><small>THE FOUR QUEENS · ETERNAL TRIALS</small></div></div>
-    <div class="lobby-account"><span class="topbar-label">冒險者</span><strong id="lobbyPlayerName">訪客</strong><span class="progress-badge">通關進度 <b id="lobbyProgress">0/4</b></span><div id="accountBadge" class="account-badge"><span id="accountEmail"></span><button id="logoutButton" type="button">登出</button></div></div>
+    <div class="lobby-account"><span class="topbar-label">冒險者</span><strong id="lobbyPlayerName">訪客</strong><span class="progress-badge">通關進度 <b id="lobbyProgress">0/4</b></span><button class="sound-toggle" type="button" aria-label="切換音效">🔊 音效開啟</button><div id="accountBadge" class="account-badge"><span id="accountEmail"></span><button id="logoutButton" type="button">登出</button></div></div>
   </header>
   <main class="lobby-columns">
     <section class="lobby-panel hero-panel">
@@ -45,7 +45,7 @@
     <section class="lobby-panel codex-panel">
       <div class="panel-heading"><span class="eyebrow">03 · QUEEN'S CODEX</span><h1>四大女王</h1><p>追蹤解鎖進度與個人最佳紀錄。</p></div>
       <div id="bossCodex" class="boss-codex"></div>
-      <article class="boss-detail"><span class="eyebrow">BOSS INTEL</span><h2 id="bossDetailName">火焰女王</h2><p id="bossDetailMechanic"></p></article>
+      <article class="boss-detail"><span class="eyebrow">BOSS INTEL</span><div id="bossDetailArt" class="boss-detail-art"><img id="bossDetailImage" alt=""><span aria-hidden="true">🔒</span></div><h2 id="bossDetailName">火焰女王</h2><p id="bossDetailMechanic"></p></article>
     </section>
   </main>
 </div>
@@ -53,8 +53,11 @@
 <div id="end" class="screen hidden overlay"><h1 id="endT"></h1><p id="endS"></p><div class="row">
 <button class="mbtn" id="bRetry">重試</button><button class="mbtn" id="bNext">下一個 Boss</button><button class="mbtn" id="bLv">返回遊戲大廳</button></div></div>
 <button class="btn" id="bQuit" style="top:10px;right:10px;display:none">返回遊戲大廳</button>
+<button id="battleSoundToggle" class="btn sound-toggle battle-sound-toggle" type="button" aria-label="切換音效">🔊 音效開啟</button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabaseClient.js"></script>
+<script src="artAssets.js"></script>
+<script src="soundEffects.js"></script>
 <script src="game.js"></script>
 <script src="cloudProgress.js"></script>
 <script src="gameLobby.js"></script>

@@ -108,13 +108,25 @@
       button.className = 'codex-entry' + (index < unlocked ? ' defeated' : '');
       button.style.setProperty('--boss-color', boss.color);
       button.setAttribute('aria-pressed', String(index === selectedBoss));
+      const art = document.createElement('span');
+      art.className = 'codex-portrait' + (index > unlocked ? ' locked' : '');
+      const image = document.createElement('img');
+      image.src = window.IBArt.cardUrl(boss.id);
+      image.alt = '';
+      art.append(image);
+      if (index > unlocked) {
+        const lock = document.createElement('span');
+        lock.className = 'portrait-lock';
+        lock.textContent = '🔒';
+        art.append(lock);
+      }
       const name = document.createElement('strong');
       name.textContent = boss.name;
       const status = document.createElement('small');
       status.textContent = index < unlocked ? '已擊敗' : (index === unlocked ? '已解鎖' : '未解鎖');
       const time = document.createElement('small');
       time.textContent = '最佳 ' + formatTime(times[index]);
-      button.append(name, status, time);
+      button.append(art, name, status, time);
       button.addEventListener('click', () => {
         selectedBoss = index;
         renderCodex();
@@ -122,6 +134,10 @@
       list.append(button);
     });
     const boss = game.bosses[selectedBoss];
+    const isUnlocked = selectedBoss <= unlocked;
+    $('bossDetailArt').classList.toggle('locked', !isUnlocked);
+    $('bossDetailImage').src = window.IBArt.cardUrl(boss.id);
+    $('bossDetailImage').alt = boss.name + '立繪';
     $('bossDetailName').textContent = boss.name;
     $('bossDetailName').style.color = boss.color;
     $('bossDetailMechanic').textContent = boss.desc.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '');
@@ -161,36 +177,7 @@
     context.beginPath();
     context.ellipse(w / 2, h / 2 + 21, 28, 9, 0, 0, Math.PI * 2);
     context.fill();
-    const radius = 25;
-    const orb = context.createRadialGradient(w / 2 - 9, h / 2 - 12, 2, w / 2, h / 2, radius + 3);
-    orb.addColorStop(0, '#fff');
-    orb.addColorStop(.14, info.color);
-    orb.addColorStop(1, '#171b28');
-    context.fillStyle = orb;
-    context.beginPath();
-    context.arc(w / 2, h / 2, radius, 0, Math.PI * 2);
-    context.fill();
-    context.strokeStyle = '#05060a';
-    context.lineWidth = 3;
-    context.stroke();
-    context.fillStyle = '#080a10';
-    context.beginPath();
-    context.arc(w / 2 + 8, h / 2 - 5, 2.5, 0, Math.PI * 2);
-    context.arc(w / 2 + 8, h / 2 + 5, 2.5, 0, Math.PI * 2);
-    context.fill();
-    if (selectedClass === 'warrior') {
-      context.strokeStyle = '#d7c5a1';
-      context.lineWidth = 4;
-      context.beginPath(); context.moveTo(w / 2 - 32, h / 2 - 25); context.lineTo(w / 2 - 35, h / 2 + 19); context.stroke();
-    } else if (selectedClass === 'fire' || selectedClass === 'frost') {
-      context.strokeStyle = selectedClass === 'fire' ? '#ffb34e' : '#b9f4ff';
-      context.lineWidth = 3;
-      context.beginPath(); context.moveTo(w / 2 + 28, h / 2 - 30); context.lineTo(w / 2 + 24, h / 2 + 30); context.stroke();
-    } else {
-      context.strokeStyle = selectedClass === 'priest' ? '#fff1b0' : '#9aeb9a';
-      context.lineWidth = 2;
-      context.beginPath(); context.arc(w / 2, h / 2, radius + 7, t, t + Math.PI * 1.4); context.stroke();
-    }
+    window.IBArt.drawClass(context, selectedClass, w / 2, h / 2 + 4, 25, t);
     requestAnimationFrame(drawHeroPreview);
   }
 
