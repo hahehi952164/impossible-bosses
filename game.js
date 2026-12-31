@@ -818,7 +818,10 @@ function draw(dt){
  ctx.globalAlpha=1;ctx.restore();
  if(!window.IBBattle3D||!window.IBBattle3D.ready)drawRangePreview();
  drawUI();
- if(window.IBBattle3D&&window.IBBattle3D.ready)window.IBBattle3D.render(G,dt);
+ if(window.IBBattle3D&&window.IBBattle3D.ready){
+  try{window.IBBattle3D.update(G,dt);}catch(err){console.error(err);}
+  try{window.IBBattle3D.render();}catch(err){console.error(err);}
+ }
 }
 function drawRangePreview(){
  if(!rangeEnabled||!G||G.p.dead)return;
@@ -836,7 +839,7 @@ function drawRangePreview(){
 }
 let last=performance.now(),speedMul=1;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- if(G){for(let k=0;k<speedMul;k++)update(dt);draw(dt);}else{ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);}
+ if(G){for(let k=0;k<speedMul;k++)update(dt);draw(dt);}else if(window.IBBattle3D&&window.IBBattle3D.ready&&document.body.classList.contains('in-battle')){ctx.clearRect(0,0,W,H);}else{ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);}
  requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
 // 測試用掛鉤

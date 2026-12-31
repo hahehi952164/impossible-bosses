@@ -14,9 +14,10 @@
   }
 
   const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 6000);
+  const camera = new THREE.PerspectiveCamera(45, 1, 1, 6000);
   const ambient = new THREE.HemisphereLight(0x9ca8c5, 0x17100c, 1.8);
   scene.add(ambient);
+  scene.add(new THREE.AmbientLight(0xb7bdcc, 0.8));
   const keyLight = new THREE.DirectionalLight(0xffd49a, 3.2);
   keyLight.position.set(-420, 900, 520);
   keyLight.castShadow = true;
@@ -92,10 +93,7 @@
     renderer.setSize(width, height, false);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    camera.left = -width / 2;
-    camera.right = width / 2;
-    camera.top = height / 2;
-    camera.bottom = -height / 2;
+    camera.aspect = width / height;
     camera.position.set(0, 1150, 1150);
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
@@ -138,8 +136,9 @@
   function makeActor(u) {
     const root = new THREE.Group();
     actorGroup.add(root);
-    const isBoss = !!u.boss;
-    const cls = u.cls || (u.boss ? (u.B.id === 'fire' ? 'fire' : u.B.id === 'dragon' ? 'warrior' : 'frost') : u.ai === 'tank' ? 'warrior' : 'frost');
+    const bossId = u?.B?.id || '';
+    const isBoss = !!u?.boss;
+    const cls = u?.cls || (isBoss ? (bossId === 'fire' ? 'fire' : bossId === 'dragon' ? 'warrior' : 'frost') : u?.ai === 'tank' ? 'warrior' : 'frost');
     const palette = {
       warrior: [0x9b7650, 0xd7bd8c, 0x4a382c],
       fire: [0xa93217, 0xff8a36, 0x602515],
@@ -154,7 +153,7 @@
         vamp: [0x3c0928, 0x9e1644, 0xf13b61],
         dragon: [0x79501a, 0xe0a63b, 0xffd56b],
         training: [0x654629, 0xb48b54, 0xddd0a3]
-      }[u.B.id] || [0x4d3025, 0xc98e53, 0xffdc87];
+      }[bossId] || [0x4d3025, 0xc98e53, 0xffdc87];
       palette.splice(0, 3, ...bossColors);
     }
 
@@ -191,15 +190,15 @@
     if (isBoss) {
       const skirt = mesh(new THREE.ConeGeometry(47, 42, 12), cloth, body, 0, 27, 0);
       skirt.scale.z = .72;
-      const crownCount = u.B.id === 'ice' ? 7 : u.B.id === 'vamp' ? 2 : 5;
+      const crownCount = bossId === 'ice' ? 7 : bossId === 'vamp' ? 2 : 5;
       for (let i = 0; i < crownCount; i++) {
-        const x = (i - (crownCount - 1) / 2) * (u.B.id === 'ice' ? 6 : 8);
-        const spike = mesh(new THREE.ConeGeometry(u.B.id === 'ice' ? 4 : 5, 20 + (i % 2) * 8, 5), trim, body, x, 111, 0);
+        const x = (i - (crownCount - 1) / 2) * (bossId === 'ice' ? 6 : 8);
+        const spike = mesh(new THREE.ConeGeometry(bossId === 'ice' ? 4 : 5, 20 + (i % 2) * 8, 5), trim, body, x, 111, 0);
         spike.rotation.z = (i - (crownCount - 1) / 2) * .14;
       }
     }
     const wings = [];
-    if (cls === 'priest' || (isBoss && ['vamp', 'dragon'].includes(u.B.id))) {
+    if (cls === 'priest' || (isBoss && ['vamp', 'dragon'].includes(bossId))) {
       for (const side of [-1, 1]) {
         const wing = mesh(new THREE.ConeGeometry(isBoss ? 32 : 19, isBoss ? 95 : 58, 6), trim, body, side * (isBoss ? 42 : 25), 75, -9);
         wing.rotation.z = side * -.72;
@@ -207,13 +206,13 @@
         wings.push({ mesh: wing, side });
       }
     }
-    if (cls === 'druid' || isBoss && u.B.id === 'dragon') {
+    if (cls === 'druid' || isBoss && bossId === 'dragon') {
       for (const side of [-1, 1]) {
         const horn = mesh(new THREE.ConeGeometry(6, 25, 6), trim, body, side * 9, 112, 0);
         horn.rotation.z = side * .65;
       }
     }
-    const tail = isBoss && u.B.id === 'dragon' ? mesh(new THREE.CylinderGeometry(2, 8, 70, 7), dark, body, 0, 8, -23) : null;
+    const tail = isBoss && bossId === 'dragon' ? mesh(new THREE.CylinderGeometry(2, 8, 70, 7), dark, body, 0, 8, -23) : null;
     if (tail) tail.rotation.x = Math.PI / 2.4;
     const halo = mesh(new THREE.TorusGeometry(isBoss ? 54 : 31, 1.5, 6, 40), trim, root, 0, 2, 0);
     halo.rotation.x = Math.PI / 2;
@@ -243,32 +242,35 @@
       mesh(new THREE.ConeGeometry(3, 9, 5), material(0xf1dfc2), bear, side * 24, 14, 9);
     }
     bear.visible = false;
-    return { root, body, bear, torso, head, armL, armR, legL, legR, weapon, cape, wings, tail, halo, castRing, aura, deathParticles, palette, deadTime: 0, dying: false, lastX: u.x, lastY: u.y };
+    return { root, body, bear, torso, head, armL, armR, legL, legR, weapon, cape, wings, tail, halo, castRing, aura, deathParticles, palette, deadTime: 0, dying: false, lastX: Number(u?.x) || 0, lastY: Number(u?.y) || 0 };
   }
 
   function screenFacingAngle(u) {
-    const x = Math.cos(u.face || 0), y = Math.sin(u.face || 0);
+    const face = Number(u?.face) || 0;
+    const x = Math.cos(face), y = Math.sin(face);
     return Math.atan2(-y, x);
   }
 
   function animateActor(rig, u, dt, now) {
-    const target = groundPoint(u.x, u.y);
+    const x = Number(u?.x) || 0, y = Number(u?.y) || 0;
+    const dead = !!u?.dead, cast = u?.cast || null;
+    const target = groundPoint(x, y);
     rig.root.position.set(target.x, 0, target.z);
     rig.root.rotation.y = screenFacingAngle(u);
-    const speed = Math.hypot(u.x - rig.lastX, u.y - rig.lastY) / Math.max(dt, .001);
-    rig.lastX = u.x; rig.lastY = u.y;
-    const walking = !u.dead && speed > 8;
-    const swing = Math.max(0, u.swing || 0);
-    const casting = !!(u.cast || u.channel || u.boss && u.cast);
-    const bearForm = !!u.buffs && u.buffs.some(buff => buff.id === 'bear');
+    const speed = Math.hypot(x - rig.lastX, y - rig.lastY) / Math.max(dt, .001);
+    rig.lastX = x; rig.lastY = y;
+    const walking = !dead && speed > 8;
+    const swing = Math.max(0, Number(u?.swing) || 0);
+    const casting = !!(cast || u?.channel);
+    const bearForm = Array.isArray(u?.buffs) && u.buffs.some(buff => buff?.id === 'bear');
     rig.body.visible = !bearForm;
     rig.bear.visible = bearForm;
     rig.bear.rotation.x = walking ? Math.sin(now * 10) * .06 : 0;
-    rig.bear.rotation.z = u.dead ? -.9 : u.flash > 0 ? -.32 : 0;
-    rig.bear.position.y = u.dead ? -Math.min(50, rig.deadTime * 24) : 0;
+    rig.bear.rotation.z = dead ? -.9 : (Number(u?.flash) || 0) > 0 ? -.32 : 0;
+    rig.bear.position.y = dead ? -Math.min(50, rig.deadTime * 24) : 0;
     const pulse = Math.sin(now * (walking ? 10 : 2.4));
-    rig.body.position.y = u.dead ? -Math.min(50, rig.deadTime * 24) : Math.sin(now * 2.4) * 2;
-    rig.body.rotation.z = u.dead ? -.9 : u.flash > 0 ? -.32 : walking ? -.06 : 0;
+    rig.body.position.y = dead ? -Math.min(50, rig.deadTime * 24) : Math.sin(now * 2.4) * 2;
+    rig.body.rotation.z = dead ? -.9 : (Number(u?.flash) || 0) > 0 ? -.32 : walking ? -.06 : 0;
     rig.legL.rotation.x = walking ? pulse * .55 : 0;
     rig.legR.rotation.x = walking ? -pulse * .55 : 0;
     rig.armL.rotation.x = casting ? -2.35 : walking ? -pulse * .48 : 0;
@@ -278,20 +280,20 @@
     rig.wings.forEach(({ mesh: wing, side }) => { wing.rotation.z = side * (-.72 + Math.sin(now * 2.1 + side) * .12); });
     if (rig.tail) rig.tail.rotation.z = Math.sin(now * 2.4) * .25;
     rig.halo.rotation.z = now * -.22;
-    rig.castRing.visible = casting && !u.dead;
+    rig.castRing.visible = casting && !dead;
     rig.castRing.rotation.y = now * 1.6;
-    rig.castRing.material.color.set(u.cast && !u.cast.inter ? 0xff3020 : 0xffd34d);
-    rig.castRing.material.emissive.set(u.cast && !u.cast.inter ? 0x8b1200 : 0x9d5410);
-    const bright = u.flash > 0;
+    rig.castRing.material.color.set(cast && !cast?.inter ? 0xff3020 : 0xffd34d);
+    rig.castRing.material.emissive.set(cast && !cast?.inter ? 0x8b1200 : 0x9d5410);
+    const bright = (Number(u?.flash) || 0) > 0;
     rig.body.traverse(item => {
       if (item.isMesh && item.material && item !== rig.aura && item !== rig.castRing) {
         item.material.emissive.set(bright ? 0xff3344 : 0x000000);
         item.material.emissiveIntensity = bright ? 1.8 : 0;
-        item.material.transparent = !!u.dead;
-        item.material.opacity = u.dead ? Math.max(0, 1 - rig.deadTime * .48) : 1;
+        item.material.transparent = dead;
+        item.material.opacity = dead ? Math.max(0, 1 - rig.deadTime * .48) : 1;
       }
     });
-    if (u.dead) {
+    if (dead) {
       if (!rig.dying) {
         rig.dying = true;
         rig.deathParticles.forEach(({ mesh: particle }) => {
@@ -308,7 +310,7 @@
         particle.mesh.visible = rig.deadTime < 1.5;
       });
     }
-    rig.root.visible = !u.dead || rig.deadTime < 2;
+    rig.root.visible = !dead || rig.deadTime < 2;
     rig.aura.material.opacity = .12 + Math.sin(now * 3) * .04;
   }
 
@@ -336,12 +338,13 @@
     const corners = [[a.x0, a.y0], [a.x1, a.y0], [a.x1, a.y1], [a.x0, a.y1]].map(p => groundPoint(p[0], p[1]));
     const borderPoints = corners.map(p => new THREE.Vector3(p.x, 1, p.z));
     borderPoints.push(borderPoints[0]);
-    const border = new THREE.Line(new THREE.BufferGeometry().setFromPoints(borderPoints), new THREE.LineBasicMaterial({ color: g.B.color, transparent: true, opacity: .38 }));
+    const bossColor = g?.B?.color || 0xc69b58;
+    const border = new THREE.Line(new THREE.BufferGeometry().setFromPoints(borderPoints), new THREE.LineBasicMaterial({ color: bossColor, transparent: true, opacity: .38 }));
     arenaGroup.add(border);
     const center = groundPoint(width / 2, height * .48);
     const size = groundPoint(width / 2 + 220, height * .48);
     const radius = Math.max(40, Math.hypot(size.x - center.x, size.z - center.z));
-    const rune = new THREE.Mesh(new THREE.TorusGeometry(radius, 1.3, 5, 96), new THREE.MeshBasicMaterial({ color: g.B.color, transparent: true, opacity: .16 }));
+    const rune = new THREE.Mesh(new THREE.TorusGeometry(radius, 1.3, 5, 96), new THREE.MeshBasicMaterial({ color: bossColor, transparent: true, opacity: .16 }));
     rune.rotation.x = Math.PI / 2;
     rune.position.set(center.x, 1.4, center.z);
     arenaGroup.add(rune);
@@ -349,23 +352,25 @@
       const angle = i / 8 * Math.PI * 2 + now * .05;
       const p = new THREE.Vector3(center.x + Math.cos(angle) * radius, 1.5, center.z + Math.sin(angle) * radius);
       const runeStone = new THREE.Mesh(new THREE.OctahedronGeometry(9, 0), new THREE.MeshStandardMaterial({
-        color: g.B.color, emissive: g.B.color, emissiveIntensity: .55 + Math.sin(now * 2 + i) * .2
+        color: bossColor, emissive: bossColor, emissiveIntensity: .55 + Math.sin(now * 2 + i) * .2
       }));
       runeStone.position.copy(p);
       runeStone.rotation.y = angle;
       arenaGroup.add(runeStone);
     }
-    const lightColor = new THREE.Color(g.B.color);
+    const lightColor = new THREE.Color(bossColor);
     const glow = new THREE.PointLight(lightColor, 42, radius * 2.5);
     glow.position.set(center.x, 150 + Math.sin(now * 1.7) * 25, center.z);
     arenaGroup.add(glow);
   }
 
   function makeRange(g) {
-    if (!g || !g.p) return;
-    const p = g.p, origin = groundPoint(p.x, p.y);
-    const skill = g.rangeSkill;
-    const key = !rangeEnabled || p.dead ? 'off' : `${width}x${height}|${p.range || 80}|${skill ? skill.n + ':' + skill.range : ''}`;
+    const p = g?.p;
+    if (!p) return;
+    const x = Number(p?.x) || 0, y = Number(p?.y) || 0;
+    const origin = groundPoint(x, y);
+    const skill = g?.rangeSkill;
+    const key = !rangeEnabled || p?.dead ? 'off' : `${width}x${height}|${Number(p?.range) || 80}|${skill?.n || ''}:${Number(skill?.range) || ''}`;
     if (key !== rangeKey) {
       clearGroup(indicatorGroup);
       rangeKey = key;
@@ -376,8 +381,9 @@
   }
 
   function buildRange(p, skill, origin) {
+    const x = Number(p?.x) || 0, y = Number(p?.y) || 0;
     function circle(radius, color, opacity) {
-      const edge = groundPoint(p.x + radius, p.y);
+      const edge = groundPoint(x + radius, y);
       const worldRadius = Math.max(8, Math.hypot(edge.x - origin.x, edge.z - origin.z));
       const disc = new THREE.Mesh(new THREE.CircleGeometry(worldRadius, 64), new THREE.MeshBasicMaterial({
         color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide
@@ -392,12 +398,13 @@
       border.position.set(0, 2.4, 0);
       indicatorGroup.add(border);
     }
-    circle(p.range || 80, 0x7de4ff, .105);
+    circle(Number(p?.range) || 80, 0x7de4ff, .105);
     if (skill) {
-      const radius = Math.max(70, Number(skill.range) || (skill.n === '冰霜爆擊' ? 200 : 180));
+      const radius = Math.max(70, Number(skill?.range) || (skill?.n === '冰霜爆擊' ? 200 : 180));
       circle(radius, 0xffd45c, .11);
-      if (skill.n === '龍息術') {
-        const to = groundPoint(p.x + Math.cos(p.face || 0) * radius, p.y + Math.sin(p.face || 0) * radius);
+      if (skill?.n === '龍息術') {
+        const face = Number(p?.face) || 0;
+        const to = groundPoint(x + Math.cos(face) * radius, y + Math.sin(face) * radius);
         const length = Math.hypot(to.x - origin.x, to.z - origin.z);
         const shape = new THREE.Shape();
         shape.moveTo(0, 0);
@@ -408,7 +415,7 @@
           color: 0xff642a, transparent: true, opacity: .2, side: THREE.DoubleSide, depthWrite: false
         }));
         cone.rotation.x = -Math.PI / 2;
-        cone.rotation.z = -(p.face || 0);
+        cone.rotation.z = -face;
         cone.position.set(0, 2.8, 0);
         indicatorGroup.add(cone);
       }
@@ -417,19 +424,22 @@
 
   function update(g, dt) {
     if (!g) return;
-    currentG = g;
     const now = clock.getElapsedTime();
     makeArena(g, now);
-    for (const u of g.units) {
+    const units = Array.isArray(g?.units) ? g.units.filter(u => u && typeof u === 'object') : [];
+    for (const u of units) {
       let rig = actors.get(u);
       if (!rig) { rig = makeActor(u); actors.set(u, rig); }
-      animateActor(rig, u, dt || clock.getDelta(), now);
+      animateActor(rig, u, Number.isFinite(dt) && dt > 0 ? dt : clock.getDelta(), now);
     }
-    for (const [u, rig] of actors) if (!g.units.includes(u)) {
+    for (const [u, rig] of actors) if (!units.includes(u)) {
       actorGroup.remove(rig.root);
       actors.delete(u);
     }
     makeRange(g);
+  }
+
+  function render() {
     renderer.render(scene, camera);
   }
 
@@ -442,7 +452,8 @@
   updateToggleLabels();
   window.IBBattle3D = {
     ready: true,
-    render: update,
+    update,
+    render,
     rangesEnabled: () => rangeEnabled,
     setRangesEnabled: value => { rangeEnabled = !!value; rangeKey = ''; updateToggleLabels(); }
   };
