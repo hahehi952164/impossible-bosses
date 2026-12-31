@@ -66,6 +66,7 @@ function startGame(key,bi){
  const boss=unit({name:B.name,B,maxhp:hp,baseHp:hp,armor:0,r:46,team:1,boss:true,x:h.x,y:h.y,cast:null,swingT:3,stun:0,rage:0,threatTable:new Map(),
   nY:rnd(9,12),nR:rnd(6,9),nM:B.id==='dragon'?15:B.id==='vamp'?8:B.id==='fire'?10:99,ult:null,untarget:false,fly:0});
  G={cls:key,bi,B,C,p,boss,units:[p,boss],allies:[],target:boss,marker:null,dmgLog:[],healLog:[],time:0,over:null,zones:[],pillars:[],msg:null,deco:makeDeco(B.id),fightT:0};
+ if(window.IBSound){window.IBSound.setScene('boss',B.id);window.IBSound.voice('intro',B.id);}
  document.body.classList.add('in-battle');
  if(key==='priest'){
   const t=unit({name:'AI 坦克',cls:'warrior',color:'#c79c6e',maxhp:6500,baseHp:6500,armor:.4,speed:150,r:17,team:0,ai:'tank',x:W/2-60,y:h.y+150,range:80,auto:0});
@@ -74,7 +75,7 @@ function startGame(key,bi){
  }
  parts.length=floats.length=projs.length=rings.length=beams.length=slashes.length=0;
  for(const id of['menu','levels','end'])if($(id))$(id).classList.add('hidden');
- $('bQuit').style.display='block';$('battleSoundToggle').style.display='block';$('rangeToggleBattle').style.display='block';
+ $('bQuit').style.display='block';$('rangeToggleBattle').style.display='block';
 }
 function tutorialSetStep(step,message){
  const t=G.tutorial,b=G.boss;
@@ -92,17 +93,19 @@ function startTutorial(key){
  const boss=unit({name:B.name,B,maxhp:10000000,baseHp:10000000,hp:10000000,armor:0,r:35,team:1,boss:true,dummy:true,x:h.x,y:h.y,cast:null,swingT:999,stun:0,rage:0,threatTable:new Map(),nY:99,nR:99,nM:99,untarget:false,fly:0});
  G={cls:p.cls,bi:-1,B,C,p,boss,units:[p,boss],allies:[],target:null,marker:null,dmgLog:[],healLog:[],time:0,over:null,zones:[],pillars:[],msg:null,deco:makeDeco('training'),fightT:0,
   tutorial:{step:1,spot,message:'使用滑鼠右鍵，移動到場地上的綠色光圈。',moveCommand:false,complete:false}};
+ if(window.IBSound)window.IBSound.setScene('boss','fire');
  document.body.classList.add('in-battle');
  parts.length=floats.length=projs.length=rings.length=beams.length=slashes.length=0;
  for(const id of['menu','levels','end'])if($(id))$(id).classList.add('hidden');
- $('bQuit').textContent='離開教學（返回大廳）';$('bQuit').style.display='block';$('battleSoundToggle').style.display='block';$('rangeToggleBattle').style.display='block';
+ $('bQuit').textContent='離開教學（返回大廳）';$('bQuit').style.display='block';$('rangeToggleBattle').style.display='block';
  $('bQuit').onclick=leaveTutorial;
 }
 function leaveTutorial(){
  if(!G||!G.tutorial)return;
- G=null;document.body.classList.remove('in-battle');$('bQuit').style.display='none';$('battleSoundToggle').style.display='none';$('rangeToggleBattle').style.display='none';$('bQuit').textContent='返回遊戲大廳';
+ G=null;document.body.classList.remove('in-battle');$('bQuit').style.display='none';$('rangeToggleBattle').style.display='none';$('bQuit').textContent='返回遊戲大廳';
  $('bQuit').onclick=showLevels;
  $('end').classList.add('hidden');$('menu').classList.remove('hidden');
+ if(window.IBSound)window.IBSound.setScene('lobby');
  if(window.renderGameLobby)window.renderGameLobby();
 }
 function completeTutorial(){
@@ -135,11 +138,13 @@ function makeDeco(id){const a=arena(),d={cracks:[],flakes:[],spots:[]};
  for(let i=0;i<8;i++)d.spots.push({x:rnd(a.x0,a.x1),y:rnd(a.y0,a.y1),r:rnd(40,110)});
  return d;}
 function endGame(win){if(G.over)return;G.over=win?'win':'lose';
+ if(win&&window.IBSound)window.IBSound.voice('death',G.B.id);
  if(win){setProg(G.bi+1);recordBestTime(G.bi,G.time);burst(G.boss.x,G.boss.y,G.B.color,120,420,5);shake=16;}
  setTimeout(()=>{if(!G)return;$('end').classList.remove('hidden');$('endT').textContent=win?'勝利！':'戰敗';$('endT').style.color=win?'#ffd54a':'#f44';
+  if(window.IBSound)window.IBSound.setScene('lobby');
   const t=Math.floor(G.time);$('endS').textContent=`${G.B.name} · ${G.C.name} · 戰鬥時間 ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`+(win?'':` · Boss 剩餘 ${(G.boss.hp/G.boss.maxhp*100).toFixed(1)}%`);
   const ni=G.bi+1;$('bNext').disabled=!(ni<BOSSES.length&&(ni<=getProg()||$('free').checked));},win?1400:900);}
-function showLevels(){G=null;document.body.classList.remove('in-battle');$('bQuit').style.display='none';$('battleSoundToggle').style.display='none';$('rangeToggleBattle').style.display='none';$('bQuit').textContent='返回遊戲大廳';$('end').classList.add('hidden');$('menu').classList.remove('hidden');if(window.renderGameLobby)window.renderGameLobby();}
+function showLevels(){G=null;document.body.classList.remove('in-battle');$('bQuit').style.display='none';$('rangeToggleBattle').style.display='none';$('bQuit').textContent='返回遊戲大廳';$('end').classList.add('hidden');$('menu').classList.remove('hidden');if(window.IBSound)window.IBSound.setScene('lobby');if(window.renderGameLobby)window.renderGameLobby();}
 $('bQuit').onclick=()=>G&&G.tutorial?leaveTutorial():showLevels();$('bLv').onclick=showLevels;
 $('bRetry').onclick=()=>startGame(selCls,lastBoss);
 $('bNext').onclick=()=>{if(lastBoss+1<BOSSES.length)startGame(selCls,lastBoss+1);};
@@ -406,6 +411,7 @@ function bossMelee(tgt){const b=G.boss;const tank=tgt.ai==='tank'||(tgt.player&&
  hitFrac(tgt,tank?.045:.055);b.swing=.3;burst(tgt.x,tgt.y,b.B.color,12,160);if(b.B.id==='dragon'){slashAt(tgt.x,tgt.y,b.face,'claw','#ff9b37');setTimeout(()=>{if(G&&G.boss===b)slashAt(tgt.x,tgt.y,b.face,'claw','#ffd267');},80);}if(b.B.id==='ice')addCold(tgt,1);if(b.B.id==='vamp')heal(b,b,b.maxhp*.002);sound(b.B.id==='ice'?'ice':b.B.id==='dragon'?'slash':'explosion');}
 function updateBoss(dt){
  const b=G.boss,B=b.B,A=arena();b.fightT+=dt;
+ if(window.IBSound)window.IBSound.setBossState(b.rage,b.hp/b.maxhp);
  b.fly=b.untarget&&B.id==='dragon'?Math.min(1,b.fly+dt*1.5):Math.max(0,b.fly-dt*1.5);
  ambient(b,dt);
  if(b.ult&&b.ult.tick)b.ult.tick(dt);
@@ -437,6 +443,7 @@ function ambient(b,dt){const B=b.B.id,t=G.time;
 }
 const randPt=(pad)=>{const A=arena();pad=pad||40;return{x:rnd(A.x0+pad,A.x1-pad),y:rnd(A.y0+pad,A.y1-pad)};};
 function startUlt(){const b=G.boss,B=b.B.id;b.rage=0;G.flashI={t:1.2,txt:'',big:true};
+ if(window.IBSound)window.IBSound.voice('ultimate',B);
  if(B==='fire'){cast('meteorCast','末日流星雨',2,false,{done:()=>{let n=0,acc=0;b.ult={tick:dt=>{acc+=dt;while(acc>.22&&n<34){acc-=.22;n++;
    const tgt=n%4===0?pick(alive()):null,pt=tgt?{x:tgt.x+rnd(-30,30),y:tgt.y+rnd(-30,30)}:randPt();const r=rnd(70,110);
    G.zones.push({kind:'meteor',x:pt.x,y:pt.y,r,t:1.5,dur:1.5,frac:.42,col:'#f62'});}if(n>=34&&!G.zones.some(z=>z.kind==='meteor'))b.ult=null;}};}});
